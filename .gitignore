@@ -152,3 +152,6 @@ LicensePlistTemp
 # Claude Code
 .claude/settings.local.json
 .mcp.json
+
+# Veilryn: per-machine signing (Team ID) stays out of Git
+firefox-ios/Client/Configuration/Local.xcconfig

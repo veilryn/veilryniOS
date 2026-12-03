@@ -12,7 +12,10 @@ CLANG_ENABLE_OBJC_ARC = YES
 CLANG_WARN__DUPLICATE_METHOD_MATCH = YES
 CODE_SIGN_IDENTITY = iPhone Developer
 CODE_SIGN_STYLE = Manual
-DEVELOPMENT_TEAM = 43AQ936H96
+// Veilryn: no team in Git. Simulator builds need none; for a device, put the
+// Team ID of the Apple account used for Veilryn in Client/Configuration/Local.xcconfig
+// (ignored by Git): DEVELOPMENT_TEAM = ABCDE12345
+DEVELOPMENT_TEAM =
 ENABLE_BITCODE = NO
 ENABLE_TESTABILITY = YES;
 ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -34,3 +37,5 @@ DYLIB_COMPATIBILITY_VERSION = 1;
 DYLIB_CURRENT_VERSION = 1;
 DYLIB_INSTALL_NAME_BASE = @rpath
 PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.$(PRODUCT_NAME)
+
+#include? "Local.xcconfig"

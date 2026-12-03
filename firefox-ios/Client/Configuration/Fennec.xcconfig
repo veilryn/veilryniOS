@@ -7,8 +7,8 @@
 #include "version.xcconfig"
 
 INFOPLIST_FILE = Client/Info.plist
-MOZ_BUNDLE_DISPLAY_NAME = Fennec ($(USER))
-MOZ_BUNDLE_ID = org.mozilla.ios.Fennec
+MOZ_BUNDLE_DISPLAY_NAME = Veilryn
+MOZ_BUNDLE_ID = io.github.veilryn.Veilryn
 // Flag to indicate if we want to include the debug settings bundle or not
 INCLUDE_SETTINGS_BUNDLE = YES
 MOZ_TODAY_WIDGET_SEARCH_DISPLAY_NAME = Firefox - Search
