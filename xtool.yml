@@ -1,0 +1,6 @@
+version: 1
+bundleID: io.github.veilryn.Veilryn
+infoPath: Veilryn-Info.plist
+# Flattened from Branding/AppIcon.icon by Branding/make-app-icon.py
+# (xtool takes a PNG; it can't compile Icon Composer .icon files).
+iconPath: Resources/AppIcon.png
