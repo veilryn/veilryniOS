@@ -8,11 +8,11 @@ features:
         description: >
           Enables app attest authentication for the summarizer.
         type: Boolean
-        default: true
+        default: false
     defaults:
       - channel: beta
         value:
-          enabled: true
+          enabled: false
       - channel: developer
         value:
-          enabled: true
+          enabled: false

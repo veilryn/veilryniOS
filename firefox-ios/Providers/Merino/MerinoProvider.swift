@@ -54,7 +54,7 @@ final class MerinoProvider: MerinoStoriesProviding, FeatureFlaggable, @unchecked
             )
         }
 
-        guard prefs.boolForKey(PrefsKeys.UserFeatureFlagPrefs.ASPocketStories) ?? true,
+        guard prefs.boolForKey(PrefsKeys.UserFeatureFlagPrefs.ASPocketStories) ?? false,
               MerinoProvider.isLocaleSupported(Locale.current.identifier)
         else { throw Error.failure }
 

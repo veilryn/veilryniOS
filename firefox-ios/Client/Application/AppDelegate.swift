@@ -136,8 +136,6 @@ class AppDelegate: UIResponder,
         backgroundWorkUtility?.registerUtility(BackgroundNotificationSurfaceUtility())
         suggestBackgroundUtility = BackgroundFirefoxSuggestIngestUtility(firefoxSuggest: profile.firefoxSuggest)
 
-        metricKitWrapper.beginObservingMXPayloads()
-
         let topSitesProvider = TopSitesProviderImplementation(
             placesFetcher: profile.places,
             pinnedSiteFetcher: profile.pinnedSites,
@@ -197,8 +195,6 @@ class AppDelegate: UIResponder,
             profile.removeAccount()
         }
 
-        installationTelemetryService.update()
-
         profile.syncManager?.applicationDidBecomeActive()
         webServerUtil?.setUpWebServer()
 
@@ -225,10 +221,8 @@ class AppDelegate: UIResponder,
         }
 
         verifyAutopushSubscriptions()
-        prefetchMerinoStories()
-        updateWallpaperMetadata()
+        // Veilryn: no Merino stories, wallpaper metadata or Firefox Suggest downloads.
         loadBackgroundTabs()
-        ingestFirefoxSuggestions(in: application)
 
         logger.log("applicationDidBecomeActive end",
                    level: .info,

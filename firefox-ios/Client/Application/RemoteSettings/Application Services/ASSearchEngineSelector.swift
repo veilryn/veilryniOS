@@ -155,6 +155,10 @@ extension RefinedSearchConfig {
     /// Ensures that the default engine is always at position 0 in the engines list.
     /// Per AS team we should not rely on the provided sort order of `engines`.
     mutating func sortDefaultEngineToIndex0() {
+        // Veilryn: DuckDuckGo is the default wherever the search configuration includes it.
+        if engines.contains(where: { $0.identifier == "ddg" }) {
+            appDefaultEngineId = "ddg"
+        }
         guard let defaultEngineID = appDefaultEngineId,
               let idx = engines.firstIndex(where: { $0.identifier == defaultEngineID }),
               idx != 0 else { return }
@@ -166,6 +170,10 @@ extension RefinedSearchConfig {
 
 extension RefinedSearchConfigV3 {
     mutating func sortDefaultEngineToIndex0() {
+        // Veilryn: DuckDuckGo is the default wherever the search configuration includes it.
+        if engines.contains(where: { $0.identifier == "ddg" }) {
+            appDefaultEngineId = "ddg"
+        }
         guard let defaultEngineID = appDefaultEngineId,
               let idx = engines.firstIndex(where: { $0.identifier == defaultEngineID }),
               idx != 0 else { return }

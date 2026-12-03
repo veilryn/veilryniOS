@@ -75,6 +75,50 @@ xcodebuild -project Client.xcodeproj -scheme Fennec \
   scheme, Firefox.xcconfig/FirefoxBeta.xcconfig (release configurations), extension bundle IDs. Mozilla's
   trademark policy requires removing Firefox branding before distributing a fork.
 
+## Privacy changes (stage 2)
+
+Goal: the app makes no network requests of its own. The only traffic is what the user causes: pages they open
+and searches they run. Changes are kill switches at the source, marked `Veilryn:` in comments, so upstream
+merges stay small.
+
+- **Telemetry:** Glean is never initialized (`TelemetryWrapper.setup`), so nothing is recorded or uploaded; no
+  installation ping, usage-reporting ping or ads context ID (`AppLaunchUtil`). `glean_parser` still runs at build
+  time because generated metrics code is referenced throughout; removing Glean from the build is later work.
+- **Crash reports:** Sentry is never started (`BrowserKit/.../SentryWrapper.swift`); MetricKit payloads aren't
+  observed.
+- **Ad attribution:** SKAdNetwork postbacks are a no-op (`ConversionValueUpdater.swift`).
+- **Nimbus:** runs locally only (`Experiments.swift`): experiments are never fetched and Mozilla's bundled
+  `initial_experiments.json` isn't applied, so every feature uses the defaults compiled from
+  `nimbus-features/*.yaml`. (`NimbusDisabled` isn't an option: feature strings and the onboarding cards' JEXL
+  conditions need a Nimbus instance.) The debug-only Experiments screen can still fetch.
+- **Feature defaults turned off** in `nimbus-features/` (all channels): Mozilla's ad blocker (Remote Settings
+  lists), Firefox Suggest, trending searches, translations (model downloads), hosted summarizer and its App
+  Attest, Quick Answers, VPN, Relay, Terms of Service and Terms of Use prompts, Report Broken Site, Wayback
+  Machine, Google Lens, microsurveys, "Sent from Firefox", wallpaper engagement.
+- **Remote Settings:** no periodic sync (`Profile.remoteSettingsService`); collections such as the search
+  configuration use the dumps bundled in application-services.
+- **Background fetches removed** from `AppDelegate`: Merino stories, wallpaper metadata, Firefox Suggest ingest.
+  The breach list isn't downloaded from Mozilla Monitor.
+- **User-facing defaults:** search suggestions, Firefox Suggest (sponsored and not), trending searches, stories
+  and sponsored shortcuts are off; the user can turn them on. DuckDuckGo is the default search engine, as on
+  desktop.
+- **Firefox Account / Sync:** the account row is gone from the main menu and Settings. The Rust account manager
+  still starts but makes no requests without an account. Remaining entry points (onboarding sync card, synced
+  tabs panel) go with the de-brand stage.
+- **Settings:** the data-collection toggles are removed, since nothing is collected.
+
+- **App group:** the Fennec entitlements (app, extensions, credential provider) now use
+  `group.io.github.veilryn.Veilryn`, matching the bundle ID. With Mozilla's group the shared container was nil, so
+  Nimbus, the onboarding cards and tab storage failed.
+
+Verified 2026-12-03 on a fresh install: 25 s at launch and onboarding, then 90 s of homepage use and a search.
+The app process opened no connections except its localhost web server and, during the search, duckduckgo.com
+(the site the user opened). Page loads themselves run in WebKit's networking process.
+
+Verify with a fresh install: launch with `SIMCTL_CHILD_CFNETWORK_DIAGNOSTICS=3` and poll the app process's sockets
+from the Mac (`lsof -nP -a -p <pid> -i`); the simulator app's process is named `Client`. Hostnames in unified
+logs are hashed, so match remote IPs against the resolved Mozilla hosts.
+
 ## Plan
 
 1. **Fork building and branded** (done 2026-12-03): the Fennec scheme builds and launches in the iPhone 17 simulator

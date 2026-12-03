@@ -166,8 +166,6 @@ enum Experiments {
                                      description: err.localizedDescription)
         }
 
-        let initialExperiments = Bundle.main.url(forResource: "initial_experiments", withExtension: "json")
-
         guard let dbPath = Experiments.dbPath else {
             DefaultLogger.shared.log("Nimbus didn't get to create, because of a nil dbPath",
                                      level: .warning,
@@ -175,9 +173,11 @@ enum Experiments {
             return NimbusDisabled.shared
         }
 
+        // Veilryn: Nimbus runs locally only, so features get their built-in defaults and strings.
+        // No bundled initial experiments, and experiments are never fetched (see `initialize()`).
         return buildNimbus(dbPath: dbPath,
                            errorReporter: errorReporter,
-                           initialExperiments: initialExperiments,
+                           initialExperiments: nil,
                            isFirstRun: isFirstRun)
     }()
 
@@ -311,16 +311,8 @@ enum Experiments {
     ///     - fireURL: an optional file URL that stores the initial experiments document.
     ///     - firstRun: a flag indicating that this is the first time that the app has been run.
     static func initialize() {
-        // Getting the singleton first time initializes it.
-        let nimbus = Experiments.shared
-
-        DefaultLogger.shared.log("Nimbus singleton initialized successfully",
-                                 level: .info,
-                                 category: .experiments)
-
-        // This does its work on another thread, downloading the experiment recipes
-        // for the next run. It should be the last thing we do before returning.
-        nimbus.fetchExperiments()
+        // Getting the singleton first time initializes it. Veilryn never fetches experiments.
+        _ = Experiments.shared
     }
 
     /// Maps each feature ID to the branch slug the user is enrolled in. Features the user is not enrolled in are

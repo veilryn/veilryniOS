@@ -77,18 +77,16 @@ struct MainMenuConfigurationUtility: Equatable, FeatureFlaggable {
         profileImage: UIImage?,
         localeProvider: LocaleProvider
     ) -> [MenuSection] {
-        // Always include these sections
+        // Always include these sections. Veilryn: no Firefox Account row.
         var menuSections: [MenuSection] = []
 
         if tabInfo.isHomepage {
             menuSections.append(getHorizontalTabsSection(with: uuid, tabInfo: tabInfo))
-            menuSections.append(getAccountSection(with: uuid, tabInfo: tabInfo, profileImage: profileImage))
         } else {
             menuSections.append(
                 getSiteSection(with: uuid, tabInfo: tabInfo, isExpanded: isExpanded, localeProvider: localeProvider)
             )
             menuSections.append(getHorizontalTabsSection(with: uuid, tabInfo: tabInfo))
-            menuSections.append(getAccountSection(with: uuid, tabInfo: tabInfo, profileImage: profileImage))
         }
 
         return menuSections

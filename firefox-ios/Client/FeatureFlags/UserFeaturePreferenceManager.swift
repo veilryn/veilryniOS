@@ -51,9 +51,9 @@ final class UserFeaturePreferenceManager: UserFeaturePreferring, @unchecked Send
         // Even when this feature is on in Nimbus, the user preference default value should be false
         if flag == .aiKillSwitch || flag == .vpnFeature {
             return false
-        // This feature has no nimbus configuration anymore, the default value should be false
+        // Veilryn: sponsored shortcuts are off unless the user turns them on.
         } else if flag == .hntSponsoredShortcuts {
-            return true
+            return false
         } else {
             return backendLayer.checkNimbusConfigFor(flag, with: prefs)
         }

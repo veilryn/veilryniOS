@@ -677,10 +677,7 @@ open class BrowserProfile: Profile,
             try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         }
         let service = remoteSettingsServiceFactory(path, config)
-        #if !MOZ_TARGET_NOTIFICATIONSERVICE && !MOZ_TARGET_SHARETO && !MOZ_TARGET_CREDENTIAL_PROVIDER
-        service.setTelemetry(telemetry: RemoteSettingsGleanTelemetry())
-        serviceSyncCoordinator = RemoteSettingsServiceSyncCoordinator(service: service, prefs: prefs)
-        #endif
+        // Veilryn: no periodic Remote Settings sync. Collections use the data bundled with the app.
         return service
     }()
 

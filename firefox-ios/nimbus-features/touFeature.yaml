@@ -45,7 +45,7 @@ features:
           enable-notification-redesign: false
       - channel: developer
         value:
-          status: true
+          status: false
           max-reminders-count: 2
           enable-drag-to-dismiss: true
           content-option: value-0

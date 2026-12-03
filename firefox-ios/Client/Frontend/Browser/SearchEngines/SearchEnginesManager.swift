@@ -106,7 +106,7 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
     private func initPrefBasedSuggestions() {
         shouldShowSearchSuggestions = prefs.boolForKey(
             PrefsKeys.SearchSettings.showSearchSuggestions
-        ) ?? true
+        ) ?? false
         shouldShowBrowsingHistorySuggestions = prefs.boolForKey(
             PrefsKeys.SearchSettings.showFirefoxBrowsingHistorySuggestions
         ) ?? true
@@ -118,10 +118,10 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
         ) ?? true
         shouldShowFirefoxSuggestions = prefs.boolForKey(
             PrefsKeys.SearchSettings.showFirefoxNonSponsoredSuggestions
-        ) ?? true
+        ) ?? false
         shouldShowSponsoredSuggestions = prefs.boolForKey(
             PrefsKeys.SearchSettings.showFirefoxSponsoredSuggestions
-        ) ?? true
+        ) ?? false
         shouldShowPrivateModeFirefoxSuggestions = prefs.boolForKey(
             PrefsKeys.SearchSettings.showPrivateModeFirefoxSuggestions
         ) ?? false
@@ -130,7 +130,7 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
         ) ?? false
         shouldShowTrendingSearches = prefs.boolForKey(
             PrefsKeys.SearchSettings.showTrendingSearches
-        ) ?? true
+        ) ?? false
         shouldShowRecentSearches = prefs.boolForKey(
             PrefsKeys.SearchSettings.showRecentSearches
         ) ?? true
@@ -177,7 +177,7 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
         return orderedEngines.filter({ (engine) in !self.isEngineDefault(engine) && self.isEngineEnabled(engine) })
     }
 
-    var shouldShowSearchSuggestions = true {
+    var shouldShowSearchSuggestions = false {
         didSet {
             prefs.setBool(
                 shouldShowSearchSuggestions,
@@ -213,7 +213,7 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
         }
     }
 
-    var shouldShowFirefoxSuggestions = true {
+    var shouldShowFirefoxSuggestions = false {
         didSet {
             prefs.setBool(
                 shouldShowFirefoxSuggestions,
@@ -222,7 +222,7 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
         }
     }
 
-    var shouldShowSponsoredSuggestions = true {
+    var shouldShowSponsoredSuggestions = false {
         didSet {
             prefs.setBool(
                 shouldShowSponsoredSuggestions,
@@ -249,7 +249,7 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
         }
     }
 
-    var shouldShowTrendingSearches = true {
+    var shouldShowTrendingSearches = false {
         didSet {
             prefs.setBool(
                 shouldShowTrendingSearches,

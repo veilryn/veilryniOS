@@ -45,6 +45,11 @@ final class BreachAlertsManager: @unchecked Sendable {
     ///    - Parameters:
     ///         - completion: a completion handler for the processed breaches
     func loadBreaches(completion: @escaping @Sendable (Maybe<Set<BreachRecord>>) -> Void) {
+        // Veilryn: the breach list isn't downloaded from Mozilla Monitor.
+        guard isUsingMockBreaches else {
+            completion(Maybe(failure: BreachAlertsError(description: "breach alerts are disabled")))
+            return
+        }
         guard !isUsingMockBreaches else {
             completion(Maybe(success: breaches))
             return

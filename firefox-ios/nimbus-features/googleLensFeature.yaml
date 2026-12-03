@@ -8,7 +8,7 @@ features:
         description: >
           Enables Google Lens entry points.
         type: Boolean
-        default: true
+        default: false
       search-interstitial-enabled:
         description: >
           Enables the Google Lens search interstitial.
@@ -17,9 +17,9 @@ features:
     defaults:
       - channel: beta
         value:
-          enabled: true
+          enabled: false
           search-interstitial-enabled: false
       - channel: developer
         value:
-          enabled: true
-          search-interstitial-enabled: true
+          enabled: false
+          search-interstitial-enabled: false

@@ -22,11 +22,11 @@ features:
     defaults:
       - channel: beta
         value:
-          enabled: true
-          toolbarEntrypoint: true
-          shakeGesture: true
+          enabled: false
+          toolbarEntrypoint: false
+          shakeGesture: false
       - channel: developer
         value:
-          enabled: true
-          toolbarEntrypoint: true
-          shakeGesture: true
+          enabled: false
+          toolbarEntrypoint: false
+          shakeGesture: false

@@ -33,9 +33,8 @@ public final class DefaultSentry: SentryWrapper {
         return dsn
     }
 
-    public func startWithConfigureOptions(configure options: @escaping (Options) -> Void) {
-        SentrySDK.start(configureOptions: options)
-    }
+    // Veilryn: Sentry is never started, so no crash reports leave the device.
+    public func startWithConfigureOptions(configure options: @escaping (Options) -> Void) {}
 
     public func captureMessage(message: String, with scopeBlock: @escaping (Scope) -> Void) {
         SentrySDK.capture(message: message, block: scopeBlock)
