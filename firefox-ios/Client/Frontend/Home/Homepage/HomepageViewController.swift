@@ -51,6 +51,7 @@ final class HomepageViewController: UIViewController,
     private var activeTabUUID: TabUUID?
 
     private lazy var wallpaperView: WallpaperBackgroundView = .build { _ in }
+    private lazy var veilrynBackdrop: VeilrynBackdropView = .build { _ in }
 
     private let jumpBackInContextualHintViewController: ContextualHintViewController
     private let syncTabContextualHintViewController: ContextualHintViewController
@@ -480,6 +481,7 @@ final class HomepageViewController: UIViewController,
     func applyTheme() {
         let theme = themeManager.getCurrentTheme(for: windowUUID)
         view.backgroundColor = theme.colors.layer1
+        veilrynBackdrop.isHidden = theme.type == .light
         embeddedAddressBarView.applyTheme(theme: theme)
     }
 
@@ -504,6 +506,15 @@ final class HomepageViewController: UIViewController,
         ])
 
         view.sendSubviewToBack(wallpaperView)
+
+        // Veilryn: the start-page backdrop sits behind the (optional) wallpaper.
+        view.insertSubview(veilrynBackdrop, belowSubview: wallpaperView)
+        NSLayoutConstraint.activate([
+            veilrynBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
+            veilrynBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            veilrynBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            veilrynBackdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
     }
 
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {

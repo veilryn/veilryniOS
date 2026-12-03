@@ -43,7 +43,7 @@ enum UX {
         static let imageHeight: CGFloat = 150
         static let maxImageHeight: CGFloat = 250
         static let tosImageHeight: CGFloat = 70
-        static let cornerRadius: CGFloat = 20
+        static let cornerRadius: CGFloat = 10
         static let secondaryButtonBottomPadding: CGFloat = 24
         static let primaryButtonWidthiPad: CGFloat = 313
         static let cardTopPadding: CGFloat = 20.0
@@ -145,8 +145,8 @@ enum UX {
         static let verticalPadding: CGFloat = 12
         static let verticalGlassPadding: CGFloat = 6
         static let horizontalPadding: CGFloat = 12
-        static let cornerRadius: CGFloat = 8
-        static let glassCornerRadius: CGFloat = 25
+        static let cornerRadius: CGFloat = 6
+        static let glassCornerRadius: CGFloat = 8
     }
 
     enum Image {

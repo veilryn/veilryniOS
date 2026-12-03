@@ -1,5 +1,5 @@
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.BetterInternet.Description.v108" = "Firefox-u standart brauzeriniz kimi seçmək açıq və əlçatan İnternet üçün səs verməkdir.";
+"DefaultBrowserCard.BetterInternet.Description.v108" = "Veilryn-u standart brauzeriniz kimi seçmək açıq və əlçatan İnternet üçün səs verməkdir.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
 "DefaultBrowserCard.BetterInternet.Title.v108" = "Daha yaxşı İnternet üçün standart";
@@ -20,7 +20,7 @@
 "DefaultBrowserOnboarding.Description2" = "2. Əsas Səyyah Tətbiq-inə toxunun";
 
 /* Description for default browser onboarding card. */
-"DefaultBrowserOnboarding.Description3" = "3. Firefox seçin";
+"DefaultBrowserOnboarding.Description3" = "3. Veilryn seçin";
 
 /* Text for the screenshot of the iOS system settings page for Firefox. */
 "DefaultBrowserOnboarding.Screenshot" = "Əsas Səyyah Tətbiqi";

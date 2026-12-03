@@ -122,13 +122,13 @@
 "Settings.Search.ShowSuggestions.v121" = "Аԥшааратә ажәалагалақәа аарԥштәуп";
 
 /* In the Search page of the Settings menu, the title for the Firefox Suggest settings section. */
-"Settings.Search.Suggest.AddressBarSetting.Title.v124" = "Адресқәа рпанель - Firefox Адгалара";
+"Settings.Search.Suggest.AddressBarSetting.Title.v124" = "Адресқәа рпанель - Veilryn Адгалара";
 
 /* In the search page of the Settings menu, the title for the link to the SUMO Page about Firefox Suggest. */
 "Settings.Search.Suggest.LearnAboutSuggestions.v124" = "Еиҳаны еилкаа Firefox Suggest иазкны";
 
 /* Description for `Show in Private Sessions` toggle, located in `Address Bar - Firefox Suggest` section in the Search page in the Settings menu. */
-"Settings.Search.Suggest.PrivateSession.Description.v125" = "Ажәалагалақәа аарԥштәуп Firefox аҟынтәи Ажәалагала хатә сеансқәа рҿы";
+"Settings.Search.Suggest.PrivateSession.Description.v125" = "Ажәалагалақәа аарԥштәуп Veilryn аҟынтәи Ажәалагала хатә сеансқәа рҿы";
 
 /* In the Search page of the Settings menu, the title for the setting to enable search browsing history. */
 "Settings.Search.Suggest.SearchBrowsingHistory.Title.v124" = "Аԥшаара аҭоурых ала аԥшаара";

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import CoreText
 import SwiftUI
 
 public struct DynamicFont: Sendable {
@@ -51,11 +52,14 @@ private struct DynamicFontModifier: ViewModifier {
             weight: uiWeight
         )
 
-        var font = Font.system(size: scaledFont.pointSize, design: dynamicFont.design)
-        if let weight = dynamicFont.weight {
-            font = font.weight(weight)
+        // Veilryn: the same (Chakra Petch) font as UIKit, except for non-default designs such as monospaced.
+        guard dynamicFont.design == .default else {
+            var font = Font.system(size: scaledFont.pointSize, design: dynamicFont.design)
+            if let weight = dynamicFont.weight {
+                font = font.weight(weight)
+            }
+            return font
         }
-
-        return font
+        return Font(scaledFont as CTFont)
     }
 }

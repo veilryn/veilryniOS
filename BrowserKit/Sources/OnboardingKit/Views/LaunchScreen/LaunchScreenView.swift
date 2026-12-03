@@ -52,13 +52,15 @@ public class LaunchScreenLoaderView: UIView {
     public func startAnimating() {
         imageView.layer.removeAnimation(forKey: UX.LaunchScreen.Logo.animationKey)
 
-        let rotationAnimation = CABasicAnimation(keyPath: UX.LaunchScreen.Logo.animationKeyPath)
-        rotationAnimation.fromValue = 0.0
-        rotationAnimation.toValue = UX.LaunchScreen.Logo.rotationAngle
-        rotationAnimation.duration = UX.LaunchScreen.Logo.rotationDuration
-        rotationAnimation.repeatCount = HUGE
-        rotationAnimation.isCumulative = true
+        // Veilryn: a slow fade instead of spinning the (round, Firefox) logo.
+        let pulse = CABasicAnimation(keyPath: "opacity")
+        pulse.fromValue = 1.0
+        pulse.toValue = 0.45
+        pulse.duration = UX.LaunchScreen.Logo.rotationDuration / 2
+        pulse.autoreverses = true
+        pulse.repeatCount = HUGE
+        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
 
-        imageView.layer.add(rotationAnimation, forKey: UX.LaunchScreen.Logo.animationKey)
+        imageView.layer.add(pulse, forKey: UX.LaunchScreen.Logo.animationKey)
     }
 }

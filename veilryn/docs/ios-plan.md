@@ -66,14 +66,41 @@ xcodebuild -project Client.xcodeproj -scheme Fennec \
   Mozilla's IDs in the Debug configuration and now use `$(MOZ_BUNDLE_ID).Sticker` / `.CredentialProvider`.
 - `-skipMacroValidation` stands in for Xcode's one-time "Trust & Enable" prompt for the `ModifiedCopyMacro` package.
 
-## Branding (done for the Fennec configuration)
+## Branding (stage 3)
 
-- Name `Veilryn`, bundle ID `io.github.veilryn.Veilryn` (`Client/Configuration/Fennec.xcconfig`).
-- Icon: Veilryn's Icon Composer icon in `Client/Assets/LiquidGlassAppIcons/AppIcon{,_Beta,_Developer}.icon`.
-- Mozilla's team ID removed from `Common.xcconfig`; optional `Local.xcconfig` for the owner's.
-- Still Firefox: in-app strings ("Firefox"), logos, onboarding, the alternate app icons, the `firefox://` URL
-  scheme, Firefox.xcconfig/FirefoxBeta.xcconfig (release configurations), extension bundle IDs. Mozilla's
-  trademark policy requires removing Firefox branding before distributing a fork.
+- Name `Veilryn` everywhere: `AppName.shortName`, the English values in `Shared/Strings.swift`, every localized
+  `.strings`/`.stringsdict` value (keys untouched) and the Info.plist permission prompts. Mozilla service names
+  (Firefox Account, Sync, Suggest, Relay, Monitor, Focus) keep their names, since those are Mozilla's.
+- Bundle IDs: `io.github.veilryn.Veilryn` for the Fennec (debug) and Firefox (release) configurations,
+  `io.github.veilryn.VeilrynBeta` for beta and staging. App groups and keychain groups in all entitlements match.
+  Extension IDs are `$(MOZ_BUNDLE_ID).<Extension>`.
+- Mozilla's Apple team (`43AQ936H96`) and its CI provisioning profiles are removed from the project, so the
+  owner's team in `Local.xcconfig` applies.
+- URL schemes: public `veilryn://`; internal `veilryn-dev` (debug), `veilryn-internal` (release), `veilryn-beta`.
+- Art: the Veilryn mark (`branding/source/veilryn-logo.png` from the desktop repo, 512 px) replaces the fox in the
+  homepage header, launch screen, onboarding loader and welcome card, share and credential-provider extensions;
+  a vector `VEILRYN` wordmark (light weight, wide tracking, as on desktop) replaces the Firefox wordmark. The app
+  icon is Veilryn's Icon Composer icon. The alternate (Firefox) app icon picker and its quick action are removed.
+- Onboarding: Terms of Use and telemetry screens are gone (stage 2); the sync sign-in cards are disabled.
+- **Dark by default:** the app theme is dark (not following the system) and Night Mode, Firefox's Dark Reader
+  4.9.89 page darkening, is on for websites; both can be changed in Settings. The launch screen is black.
+- **Desktop look:** `BrowserKit/.../Theming/VeilrynColors.swift` holds desktop Veilryn's palette (from
+  `veilryn-chrome.css`: black #000/#0A0A0B, panels #141416/#1C1C1F, border #29292E, graphite #38383E, text
+  #E6E6E8/#A0A0A5, accent #777980/#B5B6BB). The app runs the Nova design, so `NovaDarkTheme`'s tokens are mapped to
+  it (primary buttons silver with dark text, secondary graphite). Onboarding has a flat black gradient instead of
+  Firefox's illustrated background, smaller corner radii, fox-free monochrome toolbar and theme icons (vector
+  PDFs drawn for Veilryn), and the launch loader fades instead of spinning.
+- **Futuristic details from the old Swift app (`swift-app` branch):** Chakra Petch (SIL OFL, bundled in
+  `BrowserKit/Sources/Common/Fonts`, registered per process) is the UI font everywhere through
+  `DynamicFontHelper.fontForWeight` and `DynamicFont` (italics stay on the system font); the address field is
+  chamfered (top-right/bottom-left cut) with a graphite hairline and a faint silver glow (`LocationContainer`);
+  the homepage has `VeilrynBackdropView` (silver bloom, fading 32-pt grid, slow scan line, no motion with Reduce
+  Motion) and a breathing glow on the logo; the wordmark is Chakra Petch Light. The fox mascot images are the
+  Veilryn mark.
+- **Launch screen gotcha:** iOS caches a launch screen's images per bundle ID and keeps them across reinstalls, so
+  the launch image was renamed (`veilrynLaunchLogo`). To check a launch-screen change, reboot the simulator first.
+- Still to do: multicolour assets in Firefox colours (e.g. the purple shield on the homepage), the light theme,
+  the synced-tabs panel; "Firefox" in comments, identifiers and file names (not user-visible).
 
 ## Privacy changes (stage 2)
 
@@ -127,7 +154,8 @@ logs are hashed, so match remote IPs against the resolved Mozilla hosts.
 2. **De-Mozilla for privacy:** remove Glean telemetry, Sentry crash reporting, Nimbus experiments and its remote
    settings fetches, sponsored content (Unified Ads / Merino tiles, Pocket), default search suggestions and any
    other background requests. Decide with the owner what happens to Firefox Account / Sync.
-3. **De-brand:** replace Firefox strings, logos and onboarding; release configurations; URL scheme.
+3. **De-brand** (done 2026-12-03, see Branding): strings, logos, onboarding, release configurations, URL
+   schemes; dark by default.
 4. **Port the blocker** from `swift-app`, wired into firefox-ios's tab and WKWebView configuration code, with the
    Veilryn panel at the address bar's shield.
 5. **Extensions runtime (Orion-style)**, in stages:

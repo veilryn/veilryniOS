@@ -18,6 +18,22 @@ struct ImageBackgroundView: ThemeableView {
     }
 
     var body: some View {
+        // Veilryn: desktop's flat monochrome look instead of Firefox's illustrated background.
+        if theme.type != .light {
+            LinearGradient(
+                colors: [Color(VeilrynColors.bgToolbar), Color(VeilrynColors.bgMain)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .accessibilityHidden(true)
+            .listenToThemeChanges(theme: $theme, manager: themeManager, windowUUID: windowUUID)
+        } else {
+            illustratedBackground
+        }
+    }
+
+    @ViewBuilder
+    private var illustratedBackground: some View {
         let assetName = imageName(for: theme.type)
         if let image = UIImage(named: assetName, in: .module, with: nil)
                       ?? UIImage(named: assetName, in: .main, with: nil) {

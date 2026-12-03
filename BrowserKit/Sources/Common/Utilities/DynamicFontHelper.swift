@@ -99,11 +99,11 @@ public struct DefaultDynamicFontHelper: DynamicFontHelper {
     }
 
     static func fontForWeight(descriptor: UIFontDescriptor, size: CGFloat, weight: UIFont.Weight?) -> UIFont {
-        if let weight = weight {
-            return UIFont.systemFont(ofSize: size, weight: weight)
-        } else {
+        // Veilryn: Chakra Petch everywhere; italics stay on the system font (Chakra Petch's aren't bundled).
+        if descriptor.symbolicTraits.contains(.traitItalic) {
             return UIFont(descriptor: descriptor, size: size)
         }
+        return VeilrynFont.font(ofSize: size, weight: weight ?? VeilrynFont.weight(of: descriptor))
     }
 
     public static func preferredBoldFont(withTextStyle textStyle: UIFont.TextStyle, size: CGFloat) -> UIFont {

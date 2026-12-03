@@ -16,7 +16,7 @@ enum ImageIdentifiers {
     public static let foxWithStars = "foxWithStars"
     public static let homeHeaderLogoBall = "fxHomeHeaderLogoBall"
     public static let homeHeaderLogoText = "fxHomeHeaderLogoText"
-    public static let logo = "splash"
+    public static let logo = "veilrynLaunchLogo"
     public static let logoAmex = "logo_amex"
     public static let logoDiners = "logo_diners"
     public static let logoDiscover = "logo_discover"

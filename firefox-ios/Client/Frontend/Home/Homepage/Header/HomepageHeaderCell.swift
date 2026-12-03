@@ -47,6 +47,21 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
 
     private lazy var logoImage: UIImageView = .build { imageView in
         imageView.contentMode = .scaleAspectFit
+        // Veilryn: a soft silver glow that slowly breathes (static with Reduce Motion).
+        imageView.layer.shadowColor = VeilrynColors.accentStrong.cgColor
+        imageView.layer.shadowOffset = .zero
+        imageView.layer.shadowRadius = 10
+        imageView.layer.shadowOpacity = 0.35
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let breathe = CABasicAnimation(keyPath: "shadowOpacity")
+        breathe.fromValue = 0.2
+        breathe.toValue = 0.6
+        breathe.duration = 3.2
+        breathe.autoreverses = true
+        breathe.repeatCount = .infinity
+        breathe.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        breathe.isRemovedOnCompletion = false
+        imageView.layer.add(breathe, forKey: "veilrynBreathe")
     }
 
     private lazy var logoTextImage: UIImageView = .build { imageView in

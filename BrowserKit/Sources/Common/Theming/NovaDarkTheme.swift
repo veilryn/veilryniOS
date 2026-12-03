@@ -26,86 +26,87 @@ public struct NovaNightModeTheme: Theme {
     public init() {}
 }
 
+// Veilryn: tokens mapped to desktop Veilryn's monochrome palette (VeilrynColors).
 private struct NovaDarkColourPalette: ThemeColourPalette {
     private let fallbackPalette: ThemeColourPalette = DarkTheme().colors
 
     // MARK: - Layer
 
-    var layer1: UIColor = NovaColors.Gray75
-    var layer2: UIColor = NovaColors.Gray55
-    var layer3: UIColor = NovaColors.Gray55
-    var layer4: UIColor = NovaColors.Gray65
-    var layerSurfaceLow = NovaColors.Gray75
-    var layerSurfaceMedium = NovaColors.Gray65
-    var layerSurfaceMediumAlt: UIColor = NovaColors.Gray60
-    var layerSurfaceMediumAltGlass = NovaColors.Gray85
-    var layerSurfaceMediumAlpha = NovaColors.Gray65.withAlphaComponent(0.4)
-    var layerAccentSubtle: UIColor = NovaColors.VioletDesaturated70
-    var layerInverse: UIColor = NovaColors.Gray30
+    var layer1: UIColor = VeilrynColors.bgPrimary
+    var layer2: UIColor = VeilrynColors.bgPanel
+    var layer3: UIColor = VeilrynColors.bgPanel
+    var layer4: UIColor = VeilrynColors.bgElevated
+    var layerSurfaceLow = VeilrynColors.bgPrimary
+    var layerSurfaceMedium = VeilrynColors.bgElevated
+    var layerSurfaceMediumAlt: UIColor = VeilrynColors.border
+    var layerSurfaceMediumAltGlass = VeilrynColors.bgToolbar
+    var layerSurfaceMediumAlpha = VeilrynColors.bgElevated.withAlphaComponent(0.4)
+    var layerAccentSubtle: UIColor = VeilrynColors.accent.withAlphaComponent(0.22)
+    var layerInverse: UIColor = VeilrynColors.accentStrong
     var layerWarning: UIColor = NovaColors.Yellow70
     var layerSuccess: UIColor = NovaColors.Green70
     var layerCritical: UIColor = NovaColors.Red70
     var layerInformation: UIColor = NovaColors.Blue70
     var layerSepia: UIColor = NovaColors.Yellow0
-    var layerAutofillText: UIColor = NovaColors.VioletDesaturated30.withAlphaComponent(0.55)
-    var layerSelectedText: UIColor = NovaColors.VioletDesaturated30.withAlphaComponent(0.55)
-    var layerGlassTintNova: UIColor = NovaColors.Violet90.withAlphaComponent(0.58)
+    var layerAutofillText: UIColor = VeilrynColors.accent.withAlphaComponent(0.55)
+    var layerSelectedText: UIColor = VeilrynColors.accent.withAlphaComponent(0.55)
+    var layerGlassTintNova: UIColor = VeilrynColors.bgMain.withAlphaComponent(0.58)
     let layerTabGroupGlassTint: UIColor = NovaColors.White.withAlphaComponent(0.85)
-    var layerGlassSelectedFill: UIColor = NovaColors.Gray90
+    var layerGlassSelectedFill: UIColor = VeilrynColors.graphite
     var layerAccentPrivateNonOpaque: UIColor { layerAccentSubtle }
-    var layerToolbarGlass: UIColor = NovaColors.Gray75
+    var layerToolbarGlass: UIColor = VeilrynColors.bgToolbar
 
     // MARK: - Action
 
-    var actionPrimary: UIColor = NovaColors.Violet30
-    var actionPrimaryHover: UIColor = NovaColors.Violet40
-    var actionPrimaryDisabled: UIColor = NovaColors.Violet30.withAlphaComponent(0.4)
-    var actionSecondary: UIColor = NovaColors.Gray55
-    var actionSecondaryHover: UIColor = NovaColors.Gray60
-    var actionSecondaryDisabled: UIColor = NovaColors.Gray55.withAlphaComponent(0.5)
+    var actionPrimary: UIColor = VeilrynColors.accentStrong
+    var actionPrimaryHover: UIColor = VeilrynColors.textPrimary
+    var actionPrimaryDisabled: UIColor = VeilrynColors.accentStrong.withAlphaComponent(0.4)
+    var actionSecondary: UIColor = VeilrynColors.graphite
+    var actionSecondaryHover: UIColor = VeilrynColors.graphiteHover
+    var actionSecondaryDisabled: UIColor = VeilrynColors.graphite.withAlphaComponent(0.5)
     var actionWarning: UIColor = NovaColors.Yellow30
     var actionSuccess: UIColor = NovaColors.Green30
     var actionCritical: UIColor = NovaColors.Red30
     var actionInformation: UIColor = NovaColors.Blue30
     var formKnob: UIColor = NovaColors.White
-    var formSurfaceOff: UIColor = NovaColors.Gray55
-    var actionTabActive: UIColor = NovaColors.Gray65
-    var actionTabInactive: UIColor = NovaColors.Gray75
-    var actionCloseButton: UIColor = NovaColors.Gray65
+    var formSurfaceOff: UIColor = VeilrynColors.graphite
+    var actionTabActive: UIColor = VeilrynColors.bgElevated
+    var actionTabInactive: UIColor = VeilrynColors.bgPrimary
+    var actionCloseButton: UIColor = VeilrynColors.bgElevated
 
     // MARK: - Text
 
-    var textPrimary: UIColor = NovaColors.VioletDesaturated0
-    var textSecondary: UIColor = NovaColors.VioletDesaturated0.withAlphaComponent(0.7)
-    var textDisabled: UIColor = NovaColors.VioletDesaturated0.withAlphaComponent(0.4)
-    var textAccent: UIColor = NovaColors.Violet30
+    var textPrimary: UIColor = VeilrynColors.textPrimary
+    var textSecondary: UIColor = VeilrynColors.textSecondary
+    var textDisabled: UIColor = VeilrynColors.textPrimary.withAlphaComponent(0.4)
+    var textAccent: UIColor = VeilrynColors.accentStrong
     var textCritical: UIColor = NovaColors.Red30
-    var textInverted: UIColor = NovaColors.VioletDesaturated90
-    var textInvertedDisabled: UIColor = NovaColors.VioletDesaturated90.withAlphaComponent(0.4)
-    var textOnDark: UIColor = NovaColors.VioletDesaturated0
-    var textOnLight: UIColor = NovaColors.VioletDesaturated90
-    var textColorPrimary: UIColor = NovaColors.VioletDesaturated0
-    var textToast: UIColor = NovaColors.Violet70
+    var textInverted: UIColor = VeilrynColors.bgPrimary
+    var textInvertedDisabled: UIColor = VeilrynColors.bgPrimary.withAlphaComponent(0.4)
+    var textOnDark: UIColor = VeilrynColors.textPrimary
+    var textOnLight: UIColor = VeilrynColors.bgPrimary
+    var textColorPrimary: UIColor = VeilrynColors.textPrimary
+    var textToast: UIColor = VeilrynColors.bgPrimary
 
     // MARK: - Icon
 
-    var iconPrimary: UIColor = NovaColors.VioletDesaturated0
-    var iconSecondary: UIColor = NovaColors.VioletDesaturated0.withAlphaComponent(0.7)
-    var iconDisabled: UIColor = NovaColors.VioletDesaturated0.withAlphaComponent(0.4)
-    var iconAccent: UIColor = NovaColors.Violet30
+    var iconPrimary: UIColor = VeilrynColors.textPrimary
+    var iconSecondary: UIColor = VeilrynColors.textSecondary
+    var iconDisabled: UIColor = VeilrynColors.textPrimary.withAlphaComponent(0.4)
+    var iconAccent: UIColor = VeilrynColors.accentStrong
     var iconCritical: UIColor = NovaColors.Red30
-    var iconInverted: UIColor = NovaColors.VioletDesaturated90
-    var iconOnColor: UIColor = NovaColors.VioletDesaturated0
-    var iconOnColorDisabled: UIColor = NovaColors.VioletDesaturated0.withAlphaComponent(0.4)
+    var iconInverted: UIColor = VeilrynColors.bgPrimary
+    var iconOnColor: UIColor = VeilrynColors.textPrimary
+    var iconOnColorDisabled: UIColor = VeilrynColors.textPrimary.withAlphaComponent(0.4)
     var iconSpinner: UIColor = NovaColors.Gray40
     var iconPrivate: UIColor = NovaColors.Violet50
 
     // MARK: - Border
 
-    var borderPrimary: UIColor = NovaColors.Gray60
-    var borderStrong: UIColor = NovaColors.Gray55
+    var borderPrimary: UIColor = VeilrynColors.border
+    var borderStrong: UIColor = VeilrynColors.graphite
     var borderInverted: UIColor = NovaColors.Gray15
-    var borderAccentToast: UIColor = NovaColors.Violet70
+    var borderAccentToast: UIColor = VeilrynColors.accent
     var borderRadioButtonDefault: UIColor = NovaColors.Gray45
 
     // MARK: - Shadow
@@ -130,8 +131,8 @@ private struct NovaDarkColourPalette: ThemeColourPalette {
 
     // MARK: - Gradients
 
-    var gradient = Gradient(colors: [NovaColors.Violet60, NovaColors.Violet50])
-    var gradientAccent = Gradient(colors: [NovaColors.Violet30, NovaColors.Orange30])
+    var gradient = Gradient(colors: [VeilrynColors.graphite, VeilrynColors.border])
+    var gradientAccent = Gradient(colors: [VeilrynColors.accentStrong, VeilrynColors.accent])
     var gradientAccentSubtle = Gradient(colors: [
         NovaColors.VioletDesaturated90.withAlphaComponent(0.5),
         NovaColors.Orange70.withAlphaComponent(0.5)
@@ -141,7 +142,7 @@ private struct NovaDarkColourPalette: ThemeColourPalette {
         NovaColors.Pink40,
         NovaColors.Orange30
     ])
-    var gradientBorder = Gradient(colors: [NovaColors.Violet30, NovaColors.Violet50])
+    var gradientBorder = Gradient(colors: [VeilrynColors.accentStrong, VeilrynColors.accent])
     var gradientTabBorderYellow: Gradient { NovaTabGroupGradients.yellow }
     var gradientTabBorderOrange: Gradient { NovaTabGroupGradients.orange }
     var gradientTabBorderRed: Gradient { NovaTabGroupGradients.red }
@@ -168,12 +169,12 @@ private struct NovaDarkColourPalette: ThemeColourPalette {
     var layerGradient: Gradient { fallbackPalette.layerGradient }
     var layerGradientURL: Gradient { fallbackPalette.layerGradientURL }
     var layerGradientSummary: Gradient { fallbackPalette.layerGradientSummary }
-    var layerScrim: UIColor { fallbackPalette.layerScrim }
+    var layerScrim: UIColor { VeilrynColors.bgMain.withAlphaComponent(0.9) }
     var layerCriticalSubdued: UIColor { fallbackPalette.layerCriticalSubdued }
-    var layerEmphasis: UIColor { fallbackPalette.layerEmphasis }
+    var layerEmphasis: UIColor { VeilrynColors.bgElevated }
     var layer5Hover: UIColor { fallbackPalette.layer5Hover }
-    var indicatorActive: UIColor { fallbackPalette.indicatorActive }
-    var indicatorInactive: UIColor { fallbackPalette.indicatorInactive }
+    var indicatorActive: UIColor { VeilrynColors.textPrimary }
+    var indicatorInactive: UIColor { VeilrynColors.graphite }
     var iconAccentViolet: UIColor { fallbackPalette.iconAccentViolet }
     var iconAccentBlue: UIColor { fallbackPalette.iconAccentBlue }
     var iconAccentPink: UIColor { fallbackPalette.iconAccentPink }
@@ -183,19 +184,19 @@ private struct NovaDarkColourPalette: ThemeColourPalette {
     // MARK: - Deprecated
     var layer5: UIColor { layerSurfaceMedium }
     var layerGradientOverlay: Gradient { fallbackPalette.layerGradientOverlay }
-    var layerHomepage: Gradient { fallbackPalette.layerHomepage }
-    var layerAccentNonOpaque: UIColor { fallbackPalette.layerAccentNonOpaque }
+    var layerHomepage: Gradient { Gradient(colors: [VeilrynColors.bgPrimary, VeilrynColors.bgPrimary, VeilrynColors.bgPrimary]) }
+    var layerAccentNonOpaque: UIColor { VeilrynColors.accent.withAlphaComponent(0.22) }
     var layerAccentPrivate: UIColor { fallbackPalette.layerAccentPrivate }
-    var gradientOnboardingStop1: UIColor { fallbackPalette.gradientOnboardingStop1 }
-    var gradientOnboardingStop2: UIColor { fallbackPalette.gradientOnboardingStop2 }
-    var gradientOnboardingStop3: UIColor { fallbackPalette.gradientOnboardingStop3 }
-    var gradientOnboardingStop4: UIColor { fallbackPalette.gradientOnboardingStop4 }
+    var gradientOnboardingStop1: UIColor { VeilrynColors.graphite }
+    var gradientOnboardingStop2: UIColor { VeilrynColors.accent }
+    var gradientOnboardingStop3: UIColor { VeilrynColors.border }
+    var gradientOnboardingStop4: UIColor { VeilrynColors.accentStrong }
     var iconRatingNeutral: UIColor { fallbackPalette.iconRatingNeutral }
-    var borderSecondary: UIColor { fallbackPalette.borderSecondary }
-    var borderAccent: UIColor { fallbackPalette.borderAccent }
-    var borderAccentNonOpaque: UIColor { fallbackPalette.borderAccentNonOpaque }
+    var borderSecondary: UIColor { VeilrynColors.graphite }
+    var borderAccent: UIColor { VeilrynColors.accent }
+    var borderAccentNonOpaque: UIColor { VeilrynColors.accent.withAlphaComponent(0.22) }
     var borderAccentPrivate: UIColor { fallbackPalette.borderAccentPrivate }
-    var borderToolbarDivider: UIColor { fallbackPalette.borderToolbarDivider }
+    var borderToolbarDivider: UIColor { VeilrynColors.border }
 
     var faviconLetterColorSet: FaviconLetterColorSet = NovaFaviconColorSet()
 }

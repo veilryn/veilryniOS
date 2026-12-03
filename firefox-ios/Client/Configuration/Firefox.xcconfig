@@ -6,9 +6,9 @@
 #include "Release.xcconfig"
 #include "version.xcconfig"
 
-MOZ_BUNDLE_DISPLAY_NAME = Firefox
-MOZ_BUNDLE_ID = org.mozilla.ios.Firefox
+MOZ_BUNDLE_DISPLAY_NAME = Veilryn
+MOZ_BUNDLE_ID = io.github.veilryn.Veilryn
 CODE_SIGN_ENTITLEMENTS = Client/Entitlements/FirefoxApplication.entitlements
 CHANNEL = release
 OTHER_SWIFT_FLAGS = $(OTHER_SWIFT_FLAGS_common) -DMOZ_CHANNEL_$(CHANNEL)
-MOZ_INTERNAL_URL_SCHEME = firefox-internal
+MOZ_INTERNAL_URL_SCHEME = veilryn-internal

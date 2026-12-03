@@ -77,9 +77,11 @@ public final class DefaultThemeManager: ThemeManager, Notifiable {
         self.isNovaDesignOnClosure = isNovaDesignOnClosure
         self.isPrivateThemeOverrideEnabledClosure = isPrivateThemeOverrideEnabledClosure
 
+        // Veilryn: dark by default, for the app and (with Night Mode) for websites.
         self.userDefaults.register(defaults: [
-            ThemeKeys.systemThemeIsOn: true,
-            ThemeKeys.NightMode.isOn: false
+            ThemeKeys.systemThemeIsOn: false,
+            ThemeKeys.themeName: ThemeType.dark.rawValue,
+            ThemeKeys.NightMode.isOn: true
         ])
 
         startObservingNotifications(

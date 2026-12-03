@@ -8,10 +8,10 @@
 "New Tab" = "Yeni Vərəq";
 
 /* Privacy - Camera Usage Description */
-"NSCameraUsageDescription" = "Firefox QR kodları oxutmaq, foto və ya video çəkmək üçün kameranızdan istifadə edə bilər.";
+"NSCameraUsageDescription" = "Veilryn QR kodları oxutmaq, foto və ya video çəkmək üçün kameranızdan istifadə edə bilər.";
 
 /* Privacy - Face ID Usage Description */
-"NSFaceIDUsageDescription" = "Firefox yadda saxlanmış parollarınıza və ödəniş üsullarınıza daxil olmaq üçün Face ID tələb edir.";
+"NSFaceIDUsageDescription" = "Veilryn yadda saxlanmış parollarınıza və ödəniş üsullarınıza daxil olmaq üçün Face ID tələb edir.";
 
 /* Privacy - Location When In Use Usage Description */
 "NSLocationWhenInUseUsageDescription" = "Daxil olduğunuz saytlar sizin yerinizi soruşa bilərlər.";

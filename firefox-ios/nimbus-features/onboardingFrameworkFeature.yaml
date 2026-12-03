@@ -97,7 +97,7 @@ features:
                   action: forward-one-card
               onboarding-type: fresh-install
               prerequisites:
-                - ALWAYS
+                - NEVER
               uiVariant: modern
             customization-toolbar-modern:
               card-type: multiple-choice
@@ -182,7 +182,7 @@ features:
                   action: forward-one-card
               onboarding-type: fresh-install
               prerequisites:
-                - ALWAYS
+                - NEVER
               uiVariant: japan
             customization-toolbar-modern-japan:
               card-type: multiple-choice
@@ -266,10 +266,10 @@ features:
                   action: forward-one-card
               multiple-choice-buttons:
                 - title: Onboarding/Onboarding.Modern.Customization.Toolbar.Bottom.Action.v140
-                  image: toolbar-bottom-japan
+                  image: toolbar-bottom
                   action: toolbar-bottom
                 - title: Onboarding/Onboarding.Modern.Customization.Toolbar.Top.Action.v140
-                  image: toolbar-top-japan
+                  image: toolbar-top
                   action: toolbar-top
               onboarding-type: fresh-install
               prerequisites:
@@ -287,13 +287,13 @@ features:
                   action: forward-one-card
               multiple-choice-buttons:
                 - title: Onboarding/Onboarding.Modern.BrandRefresh.Customization.Theme.Automatic.v148
-                  image: theme-system-japan
+                  image: theme-system
                   action: theme-system-default
                 - title: Onboarding/Onboarding.Modern.BrandRefresh.Customization.Theme.Light.v148
-                  image: theme-light-japan
+                  image: theme-light
                   action: theme-light
                 - title: Onboarding/Onboarding.Modern.BrandRefresh.Customization.Theme.Dark.v148
-                  image: theme-dark-japan
+                  image: theme-dark
                   action: theme-dark
               onboarding-type: fresh-install
               prerequisites:
@@ -314,7 +314,7 @@ features:
                   action: forward-one-card
               onboarding-type: fresh-install
               prerequisites:
-                - ALWAYS
+                - NEVER
               uiVariant: brandRefresh
           dismissable: true
 
