@@ -152,7 +152,7 @@ let package = Package(
             dependencies: ["Dip",
                            "SwiftyBeaver",
                            .product(name: "Sentry-Dynamic", package: "sentry-cocoa")],
-            resources: [.copy("Fonts"), .copy("BlockingResources")],
+            resources: [.copy("Fonts"), .copy("BlockingResources"), .copy("CleaningResources"), .copy("ConsentResources")],
             swiftSettings: [
                 .unsafeFlags(["-enable-testing"]),
             ]

@@ -542,6 +542,11 @@ class Tab: NSObject,
             requiredConfiguration.defaultWebpagePreferences = pagePrefs
         }
 
+        // Veilryn: extensions see only normal tabs; the controller must be set before the web view exists.
+        if #available(iOS 18.4, *) {
+            VeilrynExtensions.shared.attach(requiredConfiguration, isPrivate: isPrivate)
+        }
+
         let webView = TabWebView(frame: .zero,
                                  configuration: requiredConfiguration,
                                  windowUUID: windowUUID,
@@ -563,6 +568,9 @@ class Tab: NSObject,
         restore(webView, interactionState: restoreSessionData)
 
         self.webView = webView
+        if #available(iOS 18.4, *), !isPrivate {
+            VeilrynExtensions.shared.didOpen(self)
+        }
 
         configureEdgeSwipeGestureRecognizers()
 
@@ -1115,4 +1123,16 @@ class Tab: NSObject,
         root.view.addSubview(leakIdentifierView)
         uiTestLeakView = leakIdentifierView
     }
+}
+
+// MARK: - Veilryn extensions
+
+extension Tab: ExtensionBrowserTab {
+    var extensionWebView: WKWebView? { webView }
+    var extensionTitle: String? { title }
+    var extensionURL: URL? { url }
+    func extensionLoad(_ url: URL) { loadRequest(URLRequest(url: url)) }
+    func extensionReload() { reload() }
+    func extensionGoBack() { goBack() }
+    func extensionGoForward() { goForward() }
 }

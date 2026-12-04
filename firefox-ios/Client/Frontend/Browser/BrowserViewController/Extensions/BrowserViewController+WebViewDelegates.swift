@@ -635,6 +635,10 @@ extension BrowserViewController: WKNavigationDelegate {
         if navigationAction.targetFrame?.isMainFrame ?? false {
             // Decides, per site, whether this page gets Veilryn's rules and scripts.
             VeilrynBlocker.shared.prepare(webView.configuration.userContentController, for: url)
+            ConsentManager.shared.prepare(webView.configuration.userContentController, for: url)
+            if #available(iOS 18.4, *), !tab.isPrivate, ["http", "https"].contains(url.scheme) {
+                VeilrynExtensions.shared.pageWillLoad()
+            }
             VeilrynTiming.mark("decide", url)
         }
 
@@ -665,6 +669,17 @@ extension BrowserViewController: WKNavigationDelegate {
 
         if url.scheme == "about" {
             decisionHandler(.allow)
+            return
+        }
+
+        // Clean links: a top-level GET page load goes to the cleaned address instead,
+        // so the tracking parameters never leave the device. Each pass removes parameters, so this ends.
+        if URLCleaner.isOn,
+           navigationAction.targetFrame?.isMainFrame ?? false,
+           (navigationAction.request.httpMethod ?? "GET") == "GET",
+           let cleaned = URLCleaner.clean(url.absoluteString, host: url.host ?? "").url {
+            decisionHandler(.cancel)
+            webView.load(URLRequest(url: cleaned))
             return
         }
 
@@ -1431,6 +1446,9 @@ extension BrowserViewController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation?) {
         guard let tab = tabManager[webView] else { return }
+        if #available(iOS 18.4, *), !tab.isPrivate {
+            VeilrynExtensions.shared.didChange(tab)
+        }
 
         // The main frame JSContext is available, and DOM parsing has begun.
         // Do not execute JS at this point that requires running prior to DOM parsing.
@@ -1490,6 +1508,9 @@ extension BrowserViewController: WKNavigationDelegate {
         // Reveal content hidden on a cross-origin popup commit now that the page has presented.
         webView.isHidden = false
         VeilrynTiming.mark("finish", webView.url)
+        if #available(iOS 18.4, *), let tab = tabManager[webView], !tab.isPrivate {
+            VeilrynExtensions.shared.didChange(tab)
+        }
         webviewTelemetry.stop()
         recordGoogleLensSearchCompletedIfNeeded(for: tabManager[webView], succeeded: true)
 

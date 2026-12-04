@@ -137,6 +137,7 @@ public final class VeilrynBlocker {
     private var injectionURL: URL { directory.appendingPathComponent("injection.json") }
 
     /// Veilryn's scriptlet library and procedural engine (bundled).
+    private static let scriptMarker = "/*veilryn-block*/\n"
     private static let scriptletLibrary = bundledScript("Scriptlets")
     private static let proceduralLibrary = bundledScript("Procedural")
     private static func bundledScript(_ name: String) -> String {
@@ -307,18 +308,20 @@ public final class VeilrynBlocker {
     /// world), for every frame, at document start. Each frame applies only
     /// the filters for its own hostname.
     private func installScripts(_ controller: WKUserContentController, host: String?) {
-        controller.removeAllUserScripts()
+        // Only Veilryn's own scripts are replaced; the browser's stay.
+        var scripts: [WKUserScript] = []
+        defer { controller.replaceUserScripts(marked: Self.scriptMarker, with: scripts) }
         guard let host, let injection, !ruleLists.isEmpty else { return }
         let (scriptlets, procedural) = injection.lookup(host: host)
         blockLog.notice("page filters for \(host, privacy: .private): \(scriptlets.count) scriptlets, \(procedural.count) procedural")
         if !scriptlets.isEmpty, let json = Self.jsonLiteral(scriptlets) {
-            controller.addUserScript(WKUserScript(
-                source: Self.scriptletLibrary + "\nveilrynScriptlets(" + json + ");",
+            scripts.append(WKUserScript(
+                source: Self.scriptMarker + Self.scriptletLibrary + "\nveilrynScriptlets(" + json + ");",
                 injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
         }
         if !procedural.isEmpty, let json = Self.jsonLiteral(procedural) {
-            controller.addUserScript(WKUserScript(
-                source: Self.proceduralLibrary + "\nveilrynProcedural(" + json + ");",
+            scripts.append(WKUserScript(
+                source: Self.scriptMarker + Self.proceduralLibrary + "\nveilrynProcedural(" + json + ");",
                 injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .defaultClient))
         }
     }

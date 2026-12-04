@@ -177,7 +177,8 @@ logs are hashed, so match remote IPs against the resolved Mozilla hosts.
    schemes; dark by default.
 4. **Port the blocker** from `swift-app`, wired into firefox-ios's tab and WKWebView configuration code, with the
    Veilryn panel at the address bar's shield.
-5. **Extensions runtime (Orion-style)**, in stages:
+5. **Extensions runtime (Orion-style)**, in stages. Superseded in part by `ios-extensions-research.md`
+   (2026-12-04), which recommends building on WebKit's own `WKWebExtension` runtime (iOS 18.4+) instead:
    - Packages: install `.xpi` (AMO) and `.crx` (Chrome Web Store, CRX3 header stripped) or a local file; parse
      Manifest V2 and V3; unpack to `Application Support/Extensions/<id>/`; a registry of installed extensions with
      their granted permissions. Updates only when the user asks (or an off-by-default toggle), as with filter lists.

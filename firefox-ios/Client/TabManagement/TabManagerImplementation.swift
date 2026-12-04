@@ -292,6 +292,9 @@ final class TabManagerImplementation: NSObject,
             $0.get()?.tabManager(self, didRemoveTab: tab, isRestoring: !self.tabRestoreHasFinished)
         }
         TabEvent.post(.didClose, for: tab)
+        if #available(iOS 18.4, *), !tab.isPrivate {
+            VeilrynExtensions.shared.didClose(tab)
+        }
 
         if tab.isPrivate, hasNoPrivateTabsAcrossWindows {
             tabConfigurationProvider.endPrivateBrowsingSession()
@@ -1083,6 +1086,12 @@ final class TabManagerImplementation: NSObject,
 
         selectedIndex = tabs.firstIndex(of: tab) ?? -1
         preserveTabs(immediate: immediatePreservation)
+        if #available(iOS 18.4, *), !tab.isPrivate {
+            // shortcut: extensions see one window, the last one a normal tab was selected in; per-window
+            // adapters if iPad multi-window extension support matters.
+            VeilrynExtensions.shared.browser = self
+            VeilrynExtensions.shared.didActivate(tab, previous: previous?.isPrivate == false ? previous : nil)
+        }
 
         let sessionData = fetchTabSession(for: tab, tabID: tabUUID)
         selectTabWithSession(
@@ -1544,5 +1553,28 @@ extension TabManagerImplementation: WindowSimpleTabsProvider {
                                     activeTabId: self.selectedTabUUID ?? UUID(),
                                     tabData: self.generateTabDataForSaving())
         return SimpleTab.convertToSimpleTabs(windowData.tabData)
+    }
+}
+
+// MARK: - Veilryn extensions
+
+extension TabManagerImplementation: ExtensionBrowserWindow {
+    var extensionTabs: [ExtensionBrowserTab] { normalTabs }
+    var extensionActiveTab: ExtensionBrowserTab? { selectedTab.flatMap { $0.isPrivate ? nil : $0 } }
+
+    func extensionOpenTab(url: URL?, active: Bool) -> ExtensionBrowserTab? {
+        let tab = addTab(url.map { URLRequest(url: $0) }, afterTab: selectedTab, isPrivate: false)
+        if active { selectTab(tab) }
+        return tab
+    }
+
+    func extensionSelect(_ tab: ExtensionBrowserTab) {
+        guard let tab = tab as? Tab else { return }
+        selectTab(tab)
+    }
+
+    func extensionClose(_ tab: ExtensionBrowserTab) {
+        guard let tab = tab as? Tab else { return }
+        removeTab(tab.tabUUID)
     }
 }

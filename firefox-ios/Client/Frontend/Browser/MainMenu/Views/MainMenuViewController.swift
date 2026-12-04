@@ -8,6 +8,7 @@ import Redux
 import Shared
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 import WebKit
 
 /// Veilryn: the main menu is the all-in-one panel (`MenuKit/Veilryn`). This controller only feeds it
@@ -15,7 +16,8 @@ import WebKit
 class MainMenuViewController: UIViewController,
                               UIAdaptivePresentationControllerDelegate,
                               Themeable,
-                              StoreSubscriber {
+                              StoreSubscriber,
+                              UIDocumentPickerDelegate {
     typealias SubscriberStateType = MainMenuState
 
     var notificationCenter: NotificationProtocol
@@ -28,6 +30,7 @@ class MainMenuViewController: UIViewController,
     private let logger: Logger
     private var menuState: MainMenuState
     private let panelStore = VeilrynPanelStore()
+    private var extensionBusy = false
 
     var currentWindowUUID: UUID? { return windowUUID }
 
@@ -103,6 +106,68 @@ class MainMenuViewController: UIViewController,
             self?.selectedTab?.reload()
             self?.updatePanel()
         }
+        actions.setCleanLinks = { [weak self] on in
+            URLCleaner.isOn = on
+            self?.updatePanel()
+        }
+        actions.setSiteConsent = { [weak self] on in
+            guard let tab = self?.selectedTab, let host = tab.webView?.url?.host else { return }
+            ConsentManager.shared.setSite(host, on: on, isPrivate: tab.isPrivate)
+            tab.reload()
+            self?.updatePanel()
+        }
+        actions.setConsentEverywhere = { [weak self] on in
+            ConsentManager.shared.isOn = on
+            self?.selectedTab?.reload()
+            self?.updatePanel()
+        }
+        actions.setConsentCategory = { [weak self] id, accept in
+            if accept {
+                ConsentManager.shared.accepted.insert(id)
+            } else {
+                ConsentManager.shared.accepted.remove(id)
+            }
+            // Applies from the next page load; a banner already answered stays answered.
+            self?.updatePanel()
+        }
+        actions.installFromStore = { [weak self] in
+            guard #available(iOS 18.4, *), let page = self?.selectedTab?.webView?.url else { return }
+            self?.installExtension {
+                let package = try await VeilrynExtensions.shared.download(from: page)
+                return (package.data, package.sourceID)
+            }
+        }
+        actions.installFromFile = { [weak self] in
+            let types = [UTType.zip] + ["crx", "xpi"].compactMap { UTType(filenameExtension: $0) }
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+            picker.delegate = self
+            self?.present(picker, animated: true)
+        }
+        actions.removeExtension = { [weak self] id in
+            guard #available(iOS 18.4, *), let self else { return }
+            extensionBusy = true
+            updatePanel()
+            Task { @MainActor in
+                await VeilrynExtensions.shared.remove(id: id)
+                self.extensionBusy = false
+                self.updatePanel()
+            }
+        }
+        actions.runExtension = { id in
+            guard #available(iOS 18.4, *) else { return }
+            VeilrynExtensions.shared.performAction(id: id)
+        }
+        actions.extensionOptions = { id in
+            guard #available(iOS 18.4, *) else { return }
+            VeilrynExtensions.shared.openOptions(id: id)
+        }
+        actions.setExtensionOn = { [weak self] id, on in
+            guard #available(iOS 18.4, *) else { return }
+            VeilrynExtensions.shared.setOn(on, id: id)
+            // Pages already open keep what the extension did until they reload.
+            self?.selectedTab?.reload()
+            self?.updatePanel()
+        }
         let host = UIHostingController(rootView: VeilrynPanelView(store: panelStore, actions: actions))
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false
@@ -145,6 +210,18 @@ class MainMenuViewController: UIViewController,
         model.hasBlockingLists = VeilrynBlocker.shared.isActive
         model.adBlockingEverywhere = VeilrynBlocker.shared.blockingOn
         model.adBlockingOn = VeilrynBlocker.shared.isOn(for: model.host)
+        model.cleanLinksOn = URLCleaner.isOn
+        updateConsent(in: &model)
+        if #available(iOS 18.4, *) {
+            model.extensionsAvailable = true
+            model.extensions = VeilrynExtensions.shared.installed.map {
+                VeilrynExtensionItem(id: $0.id, name: $0.name, icon: $0.icon, badge: $0.badge, isOn: $0.isOn,
+                                     hasOptions: $0.hasOptions, needsRestart: $0.needsRestart)
+            }
+            model.extensionStore = model.host == nil ? nil
+                : selectedTab?.webView?.url.flatMap { ExtensionPackage.storeSource(for: $0)?.store }
+            model.extensionBusy = extensionBusy
+        }
         model.trackingProtectionOn = menuState.siteProtectionsData.map { $0.state != .off } ?? false
         model.trackersBlocked = model.host == nil ? nil : selectedTab?.contentBlocker?.stats.total
         model.popupBlockingOn = profile.prefs.boolForKey(PrefsKeys.KeyBlockPopups) ?? true
@@ -156,9 +233,90 @@ class MainMenuViewController: UIViewController,
         panelStore.model = model
     }
 
-    /// Veilryn: clears this site's desktop-mode choice and ad-blocking allow-list, then reloads the page.
+    private func updateConsent(in model: inout VeilrynPanelModel) {
+        let consent = ConsentManager.shared
+        let tab = selectedTab
+        model.consentEverywhere = consent.isOn
+        model.consentSiteOn = consent.isOn(for: model.host, isPrivate: tab?.isPrivate ?? false)
+        model.consentCategories = ConsentManager.categories.map { ($0.id, $0.title, consent.accepted.contains($0.id)) }
+        model.consentStatus = switch consent.state(for: tab?.webView) {
+        case .searching: "Looking for a banner"
+        case .some(.none): "No known banner found"
+        case .handled: "Banner answered"
+        case .needs: "Needs your choice"
+        case .error: "Couldn't answer banner"
+        case nil: nil
+        }
+    }
+
+    // MARK: - Extensions
+
+    /// Gets a package, shows what the extension may do, and installs it only if the user agrees.
+    @available(iOS 18.4, *)
+    private func installExtension(_ fetch: @escaping @MainActor () async throws -> (Data, String?)) {
+        extensionBusy = true
+        updatePanel()
+        Task { @MainActor in
+            defer {
+                extensionBusy = false
+                updatePanel()
+            }
+            do {
+                let (data, sourceID) = try await fetch()
+                let pending = try await VeilrynExtensions.shared.prepare(data, sourceID: sourceID)
+                if await confirmInstall(pending) {
+                    if try await !VeilrynExtensions.shared.install(pending) {
+                        showAlert("Restart Veilryn to finish",
+                                  "\(pending.name) is already running. The new version replaces it when Veilryn next starts.")
+                    }
+                } else {
+                    VeilrynExtensions.shared.discard(pending)
+                }
+            } catch {
+                showAlert("Couldn't add the extension", error.localizedDescription)
+            }
+        }
+    }
+
+    @available(iOS 18.4, *)
+    private func confirmInstall(_ pending: VeilrynExtensions.Pending) async -> Bool {
+        let abilities = pending.permissionSummary.isEmpty ? "It asks for no special access."
+            : "It will be able to:\n" + pending.permissionSummary.map { "• \($0)" }.joined(separator: "\n")
+        let alert = UIAlertController(
+            title: "Add \(pending.name)?",
+            message: abilities + "\n\nExtensions can make their own network requests. They don't run in private tabs.",
+            preferredStyle: .alert
+        )
+        return await withCheckedContinuation { continuation in
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in continuation.resume(returning: false) })
+            alert.addAction(UIAlertAction(title: "Add", style: .default) { _ in continuation.resume(returning: true) })
+            present(alert, animated: true)
+        }
+    }
+
+    private func showAlert(_ title: String, _ message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard #available(iOS 18.4, *), let url = urls.first else { return }
+        installExtension {
+            let data = try Data(contentsOf: url)
+            try? FileManager.default.removeItem(at: url) // our copy from the picker
+            return (data, nil)
+        }
+    }
+
+    /// Veilryn: clears this site's desktop-mode, ad-blocking and consent choices, then reloads the page.
     private func resetSite() {
         guard let tab = selectedTab, let url = tab.url, url.isWebPage(includeDataURIs: false) else { return }
+        // Veilryn's own switches first, so the reload below picks them up.
+        if let host = tab.webView?.url?.host {
+            VeilrynBlocker.shared.setSiteBlocking(host, on: true)
+            ConsentManager.shared.setSite(host, on: true, isPrivate: tab.isPrivate)
+        }
         // Toggling desktop mode off reloads the page itself; otherwise reload here.
         if tab.changedUserAgent {
             tab.toggleChangeUserAgent(originalURL: url)

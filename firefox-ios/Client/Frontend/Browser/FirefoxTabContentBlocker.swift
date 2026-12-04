@@ -134,6 +134,7 @@ final class FirefoxTabContentBlocker: TabContentBlocker, TabContentScript, Featu
         )
         if let webView = tab.currentWebView() {
             VeilrynBlocker.shared.attach(webView.configuration.userContentController)
+            ConsentManager.shared.attach(webView.configuration.userContentController)
         }
     }
 

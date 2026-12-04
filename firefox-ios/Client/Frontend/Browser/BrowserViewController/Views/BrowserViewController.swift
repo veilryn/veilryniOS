@@ -1152,6 +1152,10 @@ class BrowserViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        if #available(iOS 18.4, *) {
+            // Veilryn: extension popups and pages are presented from the browser.
+            VeilrynExtensions.shared.host = self
+        }
 
         #if compiler(>=6.4)
         if #available(iOS 27.1, *) {
