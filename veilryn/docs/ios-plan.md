@@ -97,6 +97,19 @@ xcodebuild -project Client.xcodeproj -scheme Fennec \
   the homepage has `VeilrynBackdropView` (silver bloom, fading 32-pt grid, slow scan line, no motion with Reduce
   Motion) and a breathing glow on the logo; the wordmark is Chakra Petch Light. The fox mascot images are the
   Veilryn mark.
+- **Bottom bar, the "Shard"** (picked from three prototypes: Command Deck, Shard, Light Rail): one floating
+  chamfered island (`ToolbarKit/.../VeilrynShardView.swift`) with a graphite hairline and a silver light sweeping
+  around its edge (static with Reduce Motion). It holds back, forward, the address, reload, menu and tabs: the
+  address toolbar always gets the navigation and browser actions (`AddressToolbarContainerLens`), the separate
+  navigation row is hidden (`BrowserViewController`), no blurred band is drawn behind it, and it stays above the
+  home indicator (`BrowserViewControllerLayoutManager`). While typing, only the field and Cancel remain. The share
+  button moved out of the address field (it's in the menu); there is no separate new-tab button (tab tray).
+  Minimized on scroll, the island hides and the small address pill remains.
+- **All-in-one panel:** the Shard's menu button (ring-and-V icon) opens Veilryn's panel
+  (`BrowserKit/Sources/MenuKit/Veilryn/`), modelled on desktop. `MainMenuViewController` feeds it from Redux; page
+  and library buttons are `MainMenuConfigurationUtility`'s expanded items. Settings is in the footer. Disabled until
+  built: ad blocking and filter presets (stage 4), link cleaning, consent, permissions, canvas, dark mode settings,
+  reset site is done (clears desktop mode and the ad-blocking allow-list for the site). Plan and checklist: `veilryn/docs/all-in-one-menu-plan.md`.
 - **Launch screen gotcha:** iOS caches a launch screen's images per bundle ID and keeps them across reinstalls, so
   the launch image was renamed (`veilrynLaunchLogo`). To check a launch-screen change, reboot the simulator first.
 - Still to do: multicolour assets in Firefox colours (e.g. the purple shield on the homepage), the light theme,
@@ -118,10 +131,16 @@ merges stay small.
   `initial_experiments.json` isn't applied, so every feature uses the defaults compiled from
   `nimbus-features/*.yaml`. (`NimbusDisabled` isn't an option: feature strings and the onboarding cards' JEXL
   conditions need a Nimbus instance.) The debug-only Experiments screen can still fetch.
-- **Feature defaults turned off** in `nimbus-features/` (all channels): Mozilla's ad blocker (Remote Settings
-  lists), Firefox Suggest, trending searches, translations (model downloads), hosted summarizer and its App
-  Attest, Quick Answers, VPN, Relay, Terms of Service and Terms of Use prompts, Report Broken Site, Wayback
-  Machine, Google Lens, microsurveys, "Sent from Firefox", wallpaper engagement.
+- **Feature defaults turned off** in `nimbus-features/` (all channels): Firefox Suggest, trending searches,
+  translations (model downloads), hosted summarizer and its App Attest, Quick Answers, VPN, Relay, Terms of
+  Service and Terms of Use prompts, Report Broken Site, Wayback Machine, Google Lens, microsurveys, "Sent from
+  Firefox", wallpaper engagement.
+- **Mozilla's ad blocker is off in code**, not in the YAML: `checkAdBlockerFeature()` and
+  `checkAdBlockerBadgeFeature()` in `NimbusFeatureFlagLayer.swift` return false (`Veilryn:`), which hides the
+  Browsing setting and the menu badge. The tab blocker uses its Remote Settings list (`ASAdBlockerListFetcher`)
+  only when the flag and `PrefsKeys.BlockAds` are both on. Known gap: the safelist and
+  clear-data paths (`ContentBlocker+Safelist.swift`, `Clearables.swift`) still call `reloadAdBlockerList()`,
+  which can sync Mozilla's list even with the flag off. Not yet guarded.
 - **Remote Settings:** no periodic sync (`Profile.remoteSettingsService`); collections such as the search
   configuration use the dumps bundled in application-services.
 - **Background fetches removed** from `AppDelegate`: Merino stories, wallpaper metadata, Firefox Suggest ingest.

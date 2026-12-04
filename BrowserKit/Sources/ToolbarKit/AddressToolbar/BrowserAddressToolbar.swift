@@ -68,6 +68,8 @@ public class BrowserAddressToolbar: UIView,
 
     private lazy var toolbarContainerView: UIView = .build()
     private lazy var navigationActionStack: UIStackView = .build()
+    /// Veilryn: the floating island drawn behind the toolbar row.
+    private lazy var shardView: VeilrynShardView = .build()
 
     private lazy var locationContainer: LocationContainer = .build()
     private lazy var locationView: LocationView = .build()
@@ -180,6 +182,8 @@ public class BrowserAddressToolbar: UIView,
         [navigationActionStack, leadingPageActionStack, trailingPageActionStack, browserActionStack].forEach {
             $0.isHidden = config.uxConfiguration.isAddressBarMinimized
         }
+        // Veilryn: while minimized on scroll, only the small address pill remains.
+        shardView.isHidden = config.uxConfiguration.isAddressBarMinimized
         if #available(iOS 26.0, *) {
             toolbarTopBorderView.isHidden = config.uxConfiguration.isAddressBarMinimized
         }
@@ -266,9 +270,16 @@ public class BrowserAddressToolbar: UIView,
         locationContainer.addSubview(trailingPageActionStack)
         locationView.addInteraction(UIContextMenuInteraction(delegate: self))
 
+        toolbarContainerView.addSubview(shardView)
         toolbarContainerView.addSubview(navigationActionStack)
         toolbarContainerView.addSubview(locationContainer)
         toolbarContainerView.addSubview(browserActionStack)
+        NSLayoutConstraint.activate([
+            shardView.leadingAnchor.constraint(equalTo: navigationActionStack.leadingAnchor, constant: -6),
+            shardView.trailingAnchor.constraint(equalTo: browserActionStack.trailingAnchor, constant: 6),
+            shardView.topAnchor.constraint(equalTo: locationContainer.topAnchor, constant: -5),
+            shardView.bottomAnchor.constraint(equalTo: locationContainer.bottomAnchor, constant: 5)
+        ])
 
         leadingLocationContainerConstraint = navigationActionStack.trailingAnchor.constraint(
             equalTo: locationContainer.leadingAnchor,
@@ -630,13 +641,13 @@ public class BrowserAddressToolbar: UIView,
         // Set background color to clear when address bar is positioned at top to avoid
         // double opacity effects. The status bar overlay already provides the necessary
         // alpha gradient that matches the bottom navigation bar's appearance.
-        backgroundColor = addressBarPosition == .top ? .clear :
-        previousConfiguration?.uxConfiguration.addressToolbarBackgroundColor(theme: theme)
-        locationContainer.backgroundColor = previousConfiguration?.uxConfiguration
-            .locationContainerBackgroundColor(theme: theme)
-        locationDividerView.backgroundColor = colors.layer1
-        toolbarTopBorderView.backgroundColor = colors.borderPrimary
-        toolbarBottomBorderView.backgroundColor = colors.borderPrimary
+        // Veilryn: the Shard paints the bar, so the toolbar itself and its edge borders are clear.
+        backgroundColor = .clear
+        locationContainer.backgroundColor = .clear
+        locationDividerView.backgroundColor = colors.borderPrimary
+        toolbarTopBorderView.backgroundColor = .clear
+        toolbarBottomBorderView.backgroundColor = .clear
+        shardView.applyTheme(theme: theme)
         locationContainer.applyTheme(theme: theme)
         locationView.applyTheme(theme: theme)
         self.theme = theme

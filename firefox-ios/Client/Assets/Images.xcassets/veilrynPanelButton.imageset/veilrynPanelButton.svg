@@ -1,0 +1,8 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Veilryn Privacy toolbar button: the panel's protection ring around the Veilryn V. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="#000000" stroke-linejoin="miter">
+  <path d="M3.77 13.95A7.2 7.2 0 0 1 1.98 10.60 M1.90 10.21A7.2 7.2 0 0 1 2.27 6.43 M2.43 6.06A7.2 7.2 0 0 1 4.83 3.13 M5.17 2.90A7.2 7.2 0 0 1 8.80 1.80 M9.20 1.80A7.2 7.2 0 0 1 12.83 2.90 M13.17 3.13A7.2 7.2 0 0 1 15.57 6.06 M15.73 6.43A7.2 7.2 0 0 1 16.10 10.21 M16.02 10.60A7.2 7.2 0 0 1 14.23 13.95" stroke-width="1.8"/>
+  <path d="M6.2 6.6 9 11.8l2.8-5.2" stroke-width="1.7"/>
+</svg>

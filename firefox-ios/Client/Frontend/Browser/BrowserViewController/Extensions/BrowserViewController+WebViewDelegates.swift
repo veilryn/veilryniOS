@@ -632,6 +632,12 @@ extension BrowserViewController: WKNavigationDelegate {
             return
         }
 
+        if navigationAction.targetFrame?.isMainFrame ?? false {
+            // Decides, per site, whether this page gets Veilryn's rules and scripts.
+            VeilrynBlocker.shared.prepare(webView.configuration.userContentController, for: url)
+            VeilrynTiming.mark("decide", url)
+        }
+
         if tab == tabManager.selectedTab,
            navigationAction.navigationType == .linkActivated,
            !tab.adsTelemetryUrlList.isEmpty {
@@ -1483,6 +1489,7 @@ extension BrowserViewController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) {
         // Reveal content hidden on a cross-origin popup commit now that the page has presented.
         webView.isHidden = false
+        VeilrynTiming.mark("finish", webView.url)
         webviewTelemetry.stop()
         recordGoogleLensSearchCompletedIfNeeded(for: tabManager[webView], succeeded: true)
 

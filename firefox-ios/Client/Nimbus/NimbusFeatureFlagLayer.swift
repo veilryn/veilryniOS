@@ -530,8 +530,8 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
     }
 
     private func checkAdBlockerFeature() -> Bool {
-        // Hardcoded on so the ad blocker is enabled for everyone, without risking changes to the code directly.
-        return true
+        // Veilryn: off, so Mozilla's ad blocker lists (Remote Settings) are never offered or fetched.
+        return false
     }
 
     private func checkBackgroundAudioFeature() -> Bool {
@@ -539,8 +539,8 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
     }
 
     private func checkAdBlockerBadgeFeature() -> Bool {
-        // Hardcoded on so the ad blocker is enabled for everyone, without risking changes to the code directly.
-        return true
+        // Veilryn: off, so the menu's ad blocker badge is hidden along with the ad blocker.
+        return false
     }
 
     func checkStartAtHomeConfiguration() -> StartAtHome {

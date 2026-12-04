@@ -121,14 +121,20 @@ final class FirefoxTabContentBlocker: TabContentBlocker, TabContentScript, Featu
 
     func setupForTab(completion: (() -> Void)? = nil) {
         guard let tab = tab else { return }
-        let rules = currentRules()
+        // Veilryn's blocker replaces Mozilla's list rules while its rules are on.
+        let veilrynOn = VeilrynBlocker.shared.isRulesOn
+        let rules = veilrynOn ? [] : currentRules()
         logger.log("Setup tracking protection for tab: \(tab)", level: .info, category: .adblock)
+        // Mozilla's setup clears this tab's rule lists first, so Veilryn attaches after it.
         ContentBlocker.shared.setupTrackingProtection(
             forTab: tab,
-            isEnabled: isEnabled || isAdBlockingEnabled,
+            isEnabled: !veilrynOn && (isEnabled || isAdBlockingEnabled),
             rules: rules,
             completion: completion
         )
+        if let webView = tab.currentWebView() {
+            VeilrynBlocker.shared.attach(webView.configuration.userContentController)
+        }
     }
 
     override func notifiedTabSetupRequired() {

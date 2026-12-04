@@ -50,7 +50,7 @@ enum BrowserActionsBuilder {
             actions.append(newTabAction)
         }
 
-        let menuIcon = StandardImageIdentifiers.Large.moreHorizontalRound
+        let menuIcon = "veilrynPanelButton"
         let iconName: String? = switch tabTrayButtonStyle {
         case .number, .none: StandardImageIdentifiers.Large.tab
         case .screenshot: nil

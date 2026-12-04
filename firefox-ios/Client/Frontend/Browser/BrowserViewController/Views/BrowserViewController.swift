@@ -726,9 +726,8 @@ class BrowserViewController: UIViewController,
             topBlurView.alpha = 0
             bottomBlurView.isHidden = true
             header.isClearBackground = false
-            // With blur off this container paints the chrome behind a bottom address bar, except while
-            // minimized — the remaining pill has to float over the page, not sit on an opaque band.
-            overKeyboardContainer.isClearBackground = isToolbarCollapsed
+            // Veilryn: the Shard floats over the page, so no band is painted behind a bottom address bar.
+            overKeyboardContainer.isClearBackground = isBottomSearchBar || isToolbarCollapsed
             // Nothing else re-themes it while scrolling with blur off.
             overKeyboardContainer.applyTheme(theme: theme)
             bottomContainer.isClearBackground = false
@@ -759,7 +758,8 @@ class BrowserViewController: UIViewController,
 
         overKeyboardContainer.isClearBackground = !isKeyboardShowing || shouldClearBackground
         bottomContainer.isClearBackground = true
-        bottomBlurView.isHidden = isScrollAlphaZero
+        // Veilryn: no blurred band behind the floating Shard.
+        bottomBlurView.isHidden = isBottomSearchBar || isScrollAlphaZero
         bottomContainer.isHidden = isScrollAlphaZero
 
         // Below iOS 26 the bottom toolbar collapses by translating off-screen, so the blur stays.
@@ -845,12 +845,10 @@ class BrowserViewController: UIViewController,
         let showNavToolbar = toolbarHelper.shouldShowNavigationToolbar(for: newCollection)
         let showTopTabs = toolbarHelper.shouldShowTabStrip(for: newCollection)
 
+        // Veilryn: the navigation row is never shown; its buttons are in the Shard (the address toolbar).
+        navigationToolbarContainer.isHidden = true
         if showNavToolbar {
-            navigationToolbarContainer.isHidden = false
-            navigationToolbarContainer.applyTheme(theme: currentTheme())
             updateTabCountUsingTabManager(self.tabManager)
-        } else {
-            navigationToolbarContainer.isHidden = true
         }
 
         updateToolbarStateTraitCollectionIfNecessary(newCollection)

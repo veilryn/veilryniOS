@@ -5,14 +5,14 @@
 import UIKit
 import Common
 
-/// Veilryn: the address field is drawn as desktop Veilryn's chamfered shape (top-right and
-/// bottom-left corners cut) with a hairline border and a faint silver glow, instead of a rounded pill.
+/// Veilryn: the address field sits inside the Shard (`VeilrynShardView`), which draws the shape, border
+/// and glow, so the field itself is transparent. The chamfered shape is kept for any fill set later.
 final class LocationContainer: UIView, ThemeApplicable {
     private enum UX {
         static let chamfer: CGFloat = 10
         static let borderWidth: CGFloat = 1
         static let glowRadius: CGFloat = 10
-        static let glowOpacity: Float = 0.35
+        static let glowOpacity: Float = 0
     }
 
     private let shapeLayer = CAShapeLayer()
@@ -71,8 +71,7 @@ final class LocationContainer: UIView, ThemeApplicable {
 
     // MARK: - ThemeApplicable
     func applyTheme(theme: Theme) {
-        let isLight = theme.type == .light
-        shapeLayer.strokeColor = (isLight ? theme.colors.borderPrimary : VeilrynColors.graphite).cgColor
-        layer.shadowColor = (isLight ? theme.colors.shadowStrong : VeilrynColors.accent).cgColor
+        shapeLayer.strokeColor = nil
+        layer.shadowColor = nil
     }
 }

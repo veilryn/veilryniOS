@@ -129,6 +129,9 @@ class AppDelegate: UIResponder,
         // Fix iOS simulator builds for Fennec after running unit tests locally [FXIOS-10712]
         fixSimulatorDevBuild(application)
 
+        // Loads the blocker's compiled lists from disk; no network until the user updates them.
+        Task { await VeilrynBlocker.shared.start() }
+
         pushNotificationSetup()
         appLaunchUtil?.setUpPostLaunchDependencies()
         backgroundWorkUtility = BackgroundFetchAndProcessingUtility()

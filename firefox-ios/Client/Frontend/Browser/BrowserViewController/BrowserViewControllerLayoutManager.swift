@@ -149,6 +149,13 @@ final class BrowserViewControllerLayoutManager {
         scrollController?.overKeyboardContainerConstraint = constraint
         overKeyboardContainerConstraint = constraint
 
+        // Veilryn: no navigation row sits below the floating Shard any more, so keep it above the home indicator.
+        let aboveHomeIndicator = overKeyboardContainer.bottomAnchor.constraint(
+            lessThanOrEqualTo: parentView.safeAreaLayoutGuide.bottomAnchor
+        )
+        aboveHomeIndicator.priority = UILayoutPriority(999)
+        aboveHomeIndicator.isActive = true
+
         if let keyboardTopAnchor {
             overKeyboardContainerKeyboardConstraint = overKeyboardContainer.bottomAnchor.constraint(
                 lessThanOrEqualTo: keyboardTopAnchor

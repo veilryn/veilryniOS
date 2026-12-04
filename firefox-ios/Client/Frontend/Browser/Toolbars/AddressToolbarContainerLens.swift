@@ -91,15 +91,19 @@ struct AddressToolbarContainerLens: StateLens {
             isLoading: addressToolbar.isLoading,
             hasAlternativeLocationColor: hasAlternativeLocationColor)
 
+        // Veilryn: one floating bar (the Shard) holds back, forward, the address, menu and tabs,
+        // so the navigation actions always live in the address toolbar and the second row is hidden.
+        // While typing, the Shard holds only the field and Cancel.
         let navigationActions = NavigationActionsBuilder.getActions(
-            isShowingNavigationToolbar: toolbarState.isShowingNavigationToolbar,
+            isShowingNavigationToolbar: addressToolbar.isEditing,
             canGoBack: toolbarState.canGoBack,
             canGoForward: toolbarState.canGoForward)
 
         let browserActions = BrowserActionsBuilder.getActions(
             isEditing: addressToolbar.isEditing,
-            isShowingNavigationToolbar: toolbarState.isShowingNavigationToolbar,
-            isShowingTopTabs: toolbarState.isShowingTopTabs,
+            isShowingNavigationToolbar: addressToolbar.isEditing,
+            // No separate new-tab button in the Shard (it's in the tab tray); top tabs keep theirs.
+            isShowingTopTabs: toolbarState.isShowingTopTabs || toolbarState.isShowingNavigationToolbar,
             isHomepage: addressToolbar.url == nil,
             toolbarLayout: toolbarState.toolbarLayout,
             tabTrayButtonStyle: toolbarState.tabTrayButtonStyle,

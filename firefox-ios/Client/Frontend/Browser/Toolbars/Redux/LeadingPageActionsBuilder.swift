@@ -22,9 +22,7 @@ enum LeadingPageActionsBuilder {
         // only depend on whether we're editing or on the homepage.
         guard !isEditing, !isHomepage else { return actions }
 
-        let shareAction = shareAction(enabled: isLoading == false,
-                                      hasAlternativeLocationColor: hasAlternativeLocationColor)
-        actions.append(shareAction)
+        // Veilryn: no share button in the Shard's address field (it's in the menu), so the address has room.
 
         if let translationAction = configureTranslationIcon(
             translationConfiguration: translationConfiguration,
