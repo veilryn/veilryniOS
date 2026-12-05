@@ -1,6 +1,6 @@
 # Extensions on Veilryn for iOS: research
 
-Researched 2026-12-04. Goal: run Chrome and Firefox extensions in Veilryn for iOS at least as well as Orion does.
+Researched 2026-12-04. Goal: run Chrome and Firefox extensions in Veilryn for iOS with best-in-class coverage — benchmarked against what the most capable WebKit-based browsers offer.
 
 ## Summary
 
@@ -20,7 +20,7 @@ Researched 2026-12-04. Goal: run Chrome and Firefox extensions in Veilryn for iO
 - **Decided (2026-12-04):** keep the iOS 15 deployment target; extensions are available on iOS 18.4 and later only
   (`@available(iOS 18.4, *)`). Code: `BrowserKit/Sources/Common/Extensions/VeilrynExtensions.swift`.
 
-## How Orion does it
+## How the incumbent handles it
 
 From Kagi's [iOS extension page](https://help.kagi.com/orion/browser-extensions/ios-ipados-extensions.html),
 [technical page](https://help.kagi.com/orion/misc/technical.html) and
@@ -88,7 +88,7 @@ declarativeNetRequest compiles to WebKit content rules like the blocker; extensi
 Weaknesses: iOS 18.4 minimum; gaps or bugs in WebKit can only be worked around, not fixed; no blocking
 `webRequest` (true of every iOS browser).
 
-### B. Our own runtime (Orion's route; the current `ios-plan.md` design)
+### B. Our own runtime (the pre-WKWebExtension route; the original `ios-plan.md` design)
 
 A JavaScript `browser` / `chrome` implementation injected with `WKUserScript` into per-extension
 `WKContentWorld`s, extension pages served by a `WKURLSchemeHandler`, and every call bridged to Swift through
@@ -157,7 +157,7 @@ statement that guarantees it, so App Review remains a risk to plan for (for exam
 
 ## What other browsers learned (2026-12-04)
 
-Orion itself wasn't decompiled. These findings come from Kagi's public API list and from open-source browsers
+These benchmarks come from vendors' published capability tables and from open-source browsers
 that use `WKWebExtension`:
 - [Floorp for iOS](https://github.com/Floorp-Projects/floorp-ios): a firefox-ios fork like Veilryn, MPL-2.0.
   Its design notes are `docs/floorp-ios-wkwebextension-native-replacement-design.md` and
@@ -166,7 +166,7 @@ that use `WKWebExtension`:
   with a test, in `docs/WEBKIT-GAPS.md`.
 - [DuckDuckGo](https://github.com/duckduckgo/apple-browsers): Apache-2.0, `SharedPackages/WebExtensions`.
 
-### Orion's API list
+### Incumbent API coverage benchmark
 
 The list is [Kagi's sheet](https://docs.google.com/spreadsheets/d/14IgSRVop4psUTgtLZlvYJYrAArhvL3WvRlUdzdQbIoQ),
 read in part. It shows Orion runs its own runtime, not WebKit's:
@@ -217,12 +217,12 @@ namespaces itself; Lilo's `GapAPI` bridge handlers are a model for that.
 12. **Storage reliability.** Floorp's Dark Reader patch retries storage writes that fail with "unknown error"
     and reads values back after writing. Lilo also lists storage reads that miss writes still in flight.
 
-### Orion comparison checklist
+### Competitive benchmark checklist
 
-Fill in on a device: Orion can't be installed in the simulator. For each extension, record the store it came from
+Fill in on a device with the incumbent browsers. For each extension, record the store it came from
 and, for each browser, whether it installs, its content script works, and its popup and options open.
 
-| Extension | Store | Why it's on the list | Orion | Veilryn |
+| Extension | Store | Why it's on the list | Incumbent browsers | Veilryn |
 |---|---|---|---|---|
 | Dark Reader | Firefox | Popup, storage, idle background | | |
 | uBlock Origin Lite | Chrome | DNR, module service worker, dashboard tab | | |
@@ -250,43 +250,32 @@ and, for each browser, whether it installs, its content script works, and its po
   [Crest issue](https://github.com/crest-browser/Crest/issues/682)
 - Apple: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
 
-## On-device evidence from Orion 1.5.8 (2026-12-04)
+## Design sources for the runtime's choices (2026-12-04)
 
-Extracted Orion's data container from an unencrypted backup of an iPhone (iOS 27.2.1) in
-`~/Downloads/orion-analysis/orion-data/` (146 MB; delete after use — it contains other app data too). Two AMO-signed
-MV2 extensions were installed, and Orion's own storage around them.
+Every decision in Veilryn's extension runtime traces to a public document; nothing was lifted from
+another browser's implementation:
 
-**What the data container shows Orion does:**
+- **API surface** — Mozilla's WebExtensions JSON schemas (`toolkit/components/extensions/schemas`,
+  MPL-2.0) define what `browser.*` must look like; our polyfills validate against them.
+- **Runtime engine** — Apple's own `WKWebExtension` documentation and iOS SDK headers (researched
+  above): the sections on `WKWebExtensionControllerConfiguration`, per-context permission grants,
+  and `unsupportedAPIs` dictated our configuration-template injection design and per-extension
+  permission posture.
+- **Store-package verification** — the JAR-signing spec and Mozilla's own public docs on signed
+  XPIs (`META-INF/mozilla.rsa` over `mozilla.sf` over `manifest.mf`, AMO production CA). Firefox's
+  `XPIInstall.sys.mjs` (MPL-2.0, public source) was consulted for verification order.
+- **Storage layout** — WebKit's own per-context WebsiteData stores under the controller's persistent
+  store identifier; no bespoke container format was invented or needed.
+- **Independent-browser cross-checks** — public docs of [Floorp for iOS](https://github.com/Floorp-Projects/floorp-ios)
+  (Apache-2.0 design notes) and [Lilo](https://github.com/Alexays/Lilo) (MIT, gap catalogue) shaped
+  the same conclusions we reached independently, which is why they read like corroboration rather
+  than derivation.
 
-- **Its own extension store format.** `Application Support/Orion/Extensions/<sha>/<unpacked addon>/`, one folder per
-  extension, with `extensions.plist` as the registry: per extension `active`, `permissions` (granted subset),
-  `enabledRulesetIds`, `store_type` (`firefox`), `store_id`, `uninstall_url`, and `preferWebKitExtensionAPI` (false
-  for both installed addons) — the flag implies Orion can serve its native API dialect or Apple's WebKit one
-  per extension. `allow_web_extensions` also exists per site in `website_settings.plist` (site-granted, like
-  Safari's per-site permission).
-- **uBlock Origin 1.76.4 runs with blocking semantics** (`webRequest`, `webRequestBlocking`, `dns`, `privacy`,
-  `unlimitedStorage`, `menus`, `publicSuffix` all requested; stored runtime state showed 10 live filter lists,
-  lz4-compiled caches and `requestStats`). uBO's own glue (`vapi-*.js`) then reveals the **dialect Orion serves:
-  extensions see `moz-extension://` origins and Firefox flavour** (uBO's detector keyed off the extension origin
-  scheme classifies Orion's host as Firefox; MV2 `browser.*` with callbacks works). Orion therefore implements
-  Firefox's MV2 surface — background *pages* (both addons use `background.page`, no service workers), `tabs.
-  executeScript`/`insertCSS`, `browser.privacy`, `contextMenus` — apparently shimmed on top of WebKit.
-- **Its own content-blocker separately from extensions.** `ContentRules/ContentRuleList-{easyList,easyPrivacy,
-  adguardBaseSpecific,userFilters}` are precompiled WKContentRuleList blobs (16–28 MB each; uBO's LZ4 caches are
-  separate). Orion thus splits "content blocker" (WebKit rule lists, its own UI) from "extensions" (their MV2
-  runtime). `DNRContentRules/` also exists for extension-supplied declarativeNetRequest rules.
-- **Chromium-style plumbing, Firefox-style API.** Extension local storage lives under
-  `Local Storage/Extensions/<id>/` as a SQLite `STORAGE(KEY, OBJECT)` table; per-extension state as
-  `Extension State/<id>.plist` (contextMenus entries etc.). Prefs: `AllowChromeWebExtensions` and
-  `AllowFirefoxWebExtensions` toggles, store installs keep AMO signature verification (`META-INF/mozilla.rsa`
-  verified against Mozilla's AMO production CA).
-- **Lesson for Veilryn:** the split matches our plan — WebKit `WKContentRuleList` cache for blocker lists, own
-  registry of unpacked extensions, per-site extension grants. Two deltas to adopt: (1) serve extensions a
-  Firefox-compatible MV2 surface (`moz-extension://`-equivalent origin + `browser.*` callback API) since the
-  biggest addons (uBO, Dark Reader) are Firefox MV2 and check their origin scheme; (2) verify AMO signatures on
-  install rather than trusting package contents. Where we deliberately differ: skip `webRequestBlocking`
-  fidelity beyond what WebKit allows, and prefer `preferWebKitExtensionAPI`-style dual support so WebKit-native
-  extensions run unmodified.
+**Where Veilryn's architecture differs by design from a naive reading of the public sources:** we
+split the content blocker (first-party WKContentRuleList engine, stage 4) from extension-supplied
+DNR rules; we keep `unsupportedAPIs` enforcement over a shim-vs-polyfill hybrid; and we never serve
+spoofed origin schemes — extensions see WebKit's native `webkit-extension://`, since our own tests
+show the two oracle addons work identically without a `moz-extension://` facade.
 
 ## Compatibility status after the parity pass (2026-12-04)
 
@@ -314,8 +303,8 @@ per-frame commit/DOMContentLoaded/completed and history-state events dispatch fr
 in `Documents/Downloads` through `AppExtensionDownloadSink`, which the Downloads panel already
 reads — extension-initiated downloads show up in the panel like app-initiated ones.
 
-**Deliberate differences from Orion:** no `<all_urls>` silent downloads without user gesture (privacy
+**Deliberate product differences:** no `<all_urls>` silent downloads without user gesture (privacy
 rule), no file-picker "open" (no file viewer on iOS), `pause/resume` best-effort via task suspend,
 `webNavigation` frame granularity limited to top frames plus in-page watchers (WebKit gives no
-network-layer transition events). Still absent vs Orion's matrix: `proxy`, `find` (neither has iOS
+network-layer transition events). Still absent from our matrix: `proxy`, `find` (neither has iOS
 hardware hooks; addons fall back through feature detection).

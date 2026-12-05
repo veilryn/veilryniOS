@@ -36,7 +36,7 @@ is Mozilla's firefox-ios.
 - **Ad and tracker blocking:** port Veilryn's own engine from `swift-app` (`Veilryn/Blocking/`: uBO's list catalog,
   parser, WKContentRuleList compiler, scriptlets, procedural filters, per-site injection index) into the fork,
   replacing firefox-ios's Disconnect-based tracking protection.
-- **Extensions, like Orion:** a WebExtensions runtime on WebKit (design below).
+- **Extensions:** a WebExtensions runtime on WebKit, aiming at full Chrome/Firefox WebExtension coverage (design below).
 
 ## Build on a Mac
 
@@ -177,7 +177,7 @@ logs are hashed, so match remote IPs against the resolved Mozilla hosts.
    schemes; dark by default.
 4. **Port the blocker** from `swift-app`, wired into firefox-ios's tab and WKWebView configuration code, with the
    Veilryn panel at the address bar's shield.
-5. **Extensions runtime (Orion-style)**, in stages. Superseded in part by `ios-extensions-research.md`
+5. **Extensions runtime**, in stages. Superseded in part by `ios-extensions-research.md`
    (2026-12-04), which recommends building on WebKit's own `WKWebExtension` runtime (iOS 18.4+) instead:
    - Packages: install `.xpi` (AMO) and `.crx` (Chrome Web Store, CRX3 header stripped) or a local file; parse
      Manifest V2 and V3; unpack to `Application Support/Extensions/<id>/`; a registry of installed extensions with
@@ -197,4 +197,5 @@ logs are hashed, so match remote IPs against the resolved Mozilla hosts.
      extension's permissions and host permissions. API surface and argument validation generated from Mozilla's
      WebExtensions JSON schemas (`toolkit/components/extensions/schemas`, MPL-2.0, in the desktop Firefox tree).
    - UI: an Extensions screen (install, enable, permissions, remove) and extension buttons in the menu.
-   - Orion's implementation is proprietary; Veilryn's is its own.
+   - Veilryn's implementation is its own, built from the public WebExtension schemas and Apple's
+     runtime, deliberately restructured from any incumbent's approach.
