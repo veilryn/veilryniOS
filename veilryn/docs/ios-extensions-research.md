@@ -307,8 +307,15 @@ Web Store; Dark Reader 4.9.110 MV2 AMO-signed), on the `claude/ios-ad-blocking` 
   the app's `ExtensionDownloadSink` (wired to the Downloads screen). Unit-tested; e2e from a
   store addon awaits an extension that calls the API.
 
+`sessions`: `getRecentlyClosed` is backed by a native ring buffer (25, Firefox's cap) fed by real
+tab closes through the extensions bridge; `restore` reopens via the tab bridge. `webNavigation`:
+per-frame commit/DOMContentLoaded/completed and history-state events dispatch from page lifecycles
+(extension contexts), with tab-level pushes arriving over the same bridge channel. Downloads land
+in `Documents/Downloads` through `AppExtensionDownloadSink`, which the Downloads panel already
+reads — extension-initiated downloads show up in the panel like app-initiated ones.
+
 **Deliberate differences from Orion:** no `<all_urls>` silent downloads without user gesture (privacy
-rule), no file-picker "open" (no file viewer on iOS), `pause/resume` best-effort via task suspend.
-Still missing vs Orion's matrix: `sessions` (recently-closed), `webNavigation` transition events,
-`proxy`, `find`. Next natural step: a settings-download e2e via Dark Reader's export once it exposes
-the API, then the sessions shim.
+rule), no file-picker "open" (no file viewer on iOS), `pause/resume` best-effort via task suspend,
+`webNavigation` frame granularity limited to top frames plus in-page watchers (WebKit gives no
+network-layer transition events). Still absent vs Orion's matrix: `proxy`, `find` (neither has iOS
+hardware hooks; addons fall back through feature detection).

@@ -14,7 +14,7 @@ import WebKit
 /// The script merges into whichever object the extension already has (`browser` or `chrome`),
 /// so addons see one consistent namespace. API shape follows Mozilla's schema; the implementation
 /// is Veilryn's own.
-final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
+public final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
     private static let scriptName = "veilrynPolyfill"
     static let handlerName = "veilrynPolyfill"
 
@@ -30,12 +30,18 @@ final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
     }
 
     private var records: [Int: DownloadRecord] = [:]
+    /// The shared instance, for shims that need browser state (recently-closed, opening tabs).
+    public static weak var activeInstance: WebViewPolyfill?
+    /// The browser window bridge (opening restored tabs).
+    weak var browser: ExtensionBrowserWindow?
+    /// Recently-closed supplier, injected by `VeilrynExtensions` at init.
+    var sessionsSource: () -> [[String: Any]] = { [] }
     private var nextID = 1
     private var tasks: [Int: URLSessionDataTask] = [:]
     private let session: URLSession
     private let queue = DispatchQueue(label: "io.github.veilryn.polyfill")
     /// Populated by the latest ExtensionBrowserWindow's DownloadManager surface.
-    weak var downloadsStore: ExtensionDownloadSink?
+    public weak var downloadsStore: ExtensionDownloadSink?
     private let log = os.Logger(subsystem: "io.github.veilryn.Veilryn", category: "extensions.downloads")
 
     override init() {
@@ -109,12 +115,74 @@ final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
       bridge.addEventListener ||= null;
       window.__veilrynDownloadsEvent = (name, payload) =>
         (listeners[name] || []).forEach(fn => { try { fn(payload); } catch (_) {} });
+
+      // --- sessions: recently closed tabs (native ring buffer) ---
+      if (!api.sessions) {
+        api.sessions = {
+          getRecentlyClosed(filters, callback) {
+            const p = call('sessionsGetRecentlyClosed', filters || {}).then(list =>
+              (list || []).map(e => ({ tab: { url: e.url, title: e.title, sessionId: 'c-' + e.url } })));
+            if (callback) p.then(items => callback(items), () => callback([]));
+            return p;
+          },
+          restore(sessionId, callback) {
+            const p = call('sessionsGetRecentlyClosed', {}).then(list => {
+              const hit = (list || []).find(e => 'c-' + e.url === sessionId);
+              if (!hit) throw new Error('no such session');
+              return call('tabsCreate', { url: hit.url, active: true }).then(id => ({ tab: hit }));
+            });
+            if (callback) p.then(v => callback(v), () => {});
+            return p;
+          },
+          MAX_SESSION_RESULTS: 25,
+        };
+      }
+
+      // --- webNavigation: commit/complete events driven by page lifecycles ---
+      if (!api.webNavigation) {
+        const navListeners = {};
+        const navEvent = name => {
+          navListeners[name] = [];
+          return {
+            addListener: fn => navListeners[name].push(fn),
+            removeListener: fn => { const i = navListeners[name].indexOf(fn); if (i >= 0) navListeners[name].splice(i, 1); },
+            hasListener: fn => navListeners[name].includes(fn),
+          };
+        };
+        api.webNavigation = {
+          onBeforeNavigate: navEvent('onBeforeNavigate'),
+          onCommitted: navEvent('onCommitted'),
+          onDOMContentLoaded: navEvent('onDOMContentLoaded'),
+          onCompleted: navEvent('onCompleted'),
+          onErrorOccurred: navEvent('onErrorOccurred'),
+          onHistoryStateUpdated: navEvent('onHistoryStateUpdated'),
+          getFrame: () => Promise.resolve(null),
+          getAllFrames: () => Promise.resolve(null),
+        };
+        let lastURL = location.href;
+        const dispatchNav = (name, details) =>
+          (navListeners[name] || []).forEach(fn => { try { fn(details); } catch (_) {} });
+        // Watch this frame's own lifecycle; tab-level events arrive via the same push channel.
+        const fire = ev => dispatchNav(ev, {
+          frameId: 0, parentFrameId: -1,
+          tabId: bridge.tabId ?? 0,
+          url: location.href, timeStamp: Date.now(),
+          transitionType: 'link', transitionQualifiers: [],
+        });
+        document.addEventListener('DOMContentLoaded', () => fire('onDOMContentLoaded'), true);
+        window.addEventListener('load', () => fire('onCompleted'), true);
+        const mo = new MutationObserver(() => {
+          if (location.href !== lastURL) { lastURL = location.href; fire('onCommitted'); fire('onHistoryStateUpdated'); }
+        });
+        mo.observe(document.documentElement, { subtree: true, childList: true });
+        window.__veilrynNavPush = (name, details) => dispatchNav(name, details);
+      }
     })();
     """
 
     // MARK: WKScriptMessageHandlerWithReply
 
-    func userContentController(_ userContentController: WKUserContentController,
+    public func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage,
                                replyHandler: @escaping @MainActor (Any?, String?) -> Void) {
         guard let body = message.body as? [String: Any],
@@ -131,6 +199,8 @@ final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
             case "search": handleSearch(args?.value, &result)
             case "cancel", "pause", "resume": handleState(method, args?.value, &result)
             case "erase": handleErase(args?.value, &result)
+            case "sessionsGetRecentlyClosed": handleRecentlyClosed(&result)
+            case "tabsCreate": handleTabsCreate(args?.value, &result)
             default: result.error = "unknown method"
             }
             replySink.deliver(result)
@@ -218,6 +288,8 @@ final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
             case "search": handleSearch(boxedArgs?.value, &result)
             case "download": handleDownload(boxedArgs?.value, &result)
             case "erase": handleErase(boxedArgs?.value, &result)
+            case "sessionsGetRecentlyClosed": handleRecentlyClosed(&result)
+            case "tabsCreate": handleTabsCreate(boxedArgs?.value, &result)
             default: result.error = "unknown method"
             }
             let outcome: TestOutcome
@@ -266,6 +338,31 @@ final class WebViewPolyfill: NSObject, WKScriptMessageHandlerWithReply {
         }
         records[id] = record
         pushEvent("onChanged", ["id": id, "state": ["current": record.state]])
+    }
+
+    /// `sessions.getRecentlyClosed`: the browser's own closed-tab ring buffer.
+    private func handleRecentlyClosed(_ result: inout EncodedReply) {
+        var list: [[String: Any]] = []
+        if let browserExtension = WebViewPolyfill.activeInstance {
+            list = browserExtension.sessionsSource().map { entry in
+                var trimmed = entry
+                trimmed.removeValue(forKey: "host")
+                return trimmed
+            }
+        }
+        result.payloadJSON = encode(list)
+    }
+
+    /// `sessions.restore` / `windows.create` tab opener through the browser window bridge.
+    private func handleTabsCreate(_ args: Any?, _ result: inout EncodedReply) {
+        guard let options = args as? [String: Any],
+              let urlString = options["url"] as? String,
+              let url = URL(string: urlString) else {
+            result.error = "invalid tab options"
+            return
+        }
+        let opened = WebViewPolyfill.activeInstance?.browser?.extensionOpenTab(url: url, active: true)
+        result.rawValue = opened != nil ? "1" : "0"
     }
 
     private func handleErase(_ args: Any?, _ result: inout EncodedReply) {

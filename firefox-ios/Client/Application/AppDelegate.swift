@@ -132,6 +132,7 @@ class AppDelegate: UIResponder,
         // Loads the blocker's compiled lists from disk; no network until the user updates them.
         Task { await VeilrynBlocker.shared.start() }
         if #available(iOS 18.4, *) {
+            AppExtensionDownloadSink.registerIfNeeded()
             Task { await VeilrynExtensions.shared.start() }
         }
 

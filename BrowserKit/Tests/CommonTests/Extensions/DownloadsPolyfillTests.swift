@@ -35,3 +35,29 @@ final class DownloadsPolyfillTests: XCTestCase {
         XCTAssertNil(outcome?.error)
     }
 }
+
+extension DownloadsPolyfillTests {
+    func testSessionsRecentlyClosedShape() {
+        let polyfill = WebViewPolyfill()
+        var outcome: WebViewPolyfill.TestOutcome?
+        let exp = expectation(description: "sessions")
+        polyfill.testHookHandle(method: "sessionsGetRecentlyClosed", args: nil) { result in
+            outcome = result; exp.fulfill()
+        }
+        wait(for: [exp], timeout: 2)
+        // Empty list (no sink wired), not an error.
+        XCTAssertEqual(outcome?.value as? String, "[]")
+        XCTAssertNil(outcome?.error)
+    }
+
+    func testTabsCreateRejectsBadInput() {
+        let polyfill = WebViewPolyfill()
+        var outcome: WebViewPolyfill.TestOutcome?
+        let exp = expectation(description: "tabsCreate")
+        polyfill.testHookHandle(method: "tabsCreate", args: ["nonsense": true]) { result in
+            outcome = result; exp.fulfill()
+        }
+        wait(for: [exp], timeout: 2)
+        XCTAssertEqual(outcome?.error, "invalid tab options")
+    }
+}

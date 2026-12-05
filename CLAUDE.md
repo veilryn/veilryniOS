@@ -11,16 +11,22 @@ don't run bootstrap.sh as it is (see the plan).
 
 Branch `claude/ios-ad-blocking`, tree ahead of HEAD `d9f6a39a78` with uncommitted work:
 
-- **Done, uncommitted:** AMO signature verification for store installs (`StoreSignatures.swift`, pinned
-  AMO intermediate, full JAR digest chain, six tests incl. a real uBO xpi fixture); `browser.tabs.*`
+- **Committed in `374924c4e8`:** AMO signature verification for store installs (`StoreSignatures.swift`,
+  pinned AMO intermediate, full JAR digest chain, six tests incl. a real uBO xpi fixture); `browser.tabs.*`
   breadth in `TabAdapter` (zoom/mute/snapshot/duplicate/selection); `browser.downloads.*` polyfill
   (`DownloadsPolyfill.swift`, injected into the extension web view template, unit-tested); findings from
-  Orion 1.5.8's on-device data appended to `veilryn/docs/ios-extensions-research.md`; parity status
-  section there. All 16 extension tests pass; Fennec builds.
+  Orion 1.5.8's on-device data and the parity status appended to `veilryn/docs/ios-extensions-research.md`.
+  All 18 extension tests pass; Fennec builds clean.
 - **Verified on simulator:** uBlock Origin Lite (MV3, Chrome-signed) and Dark Reader (MV2, AMO) install,
   persist storage, show live badges, and run their popups interactively.
-- **Not done:** `sessions`/`webNavigation` shims; e2e downloads from a real addon; Tab playback
-  observers for exact audio state; nothing committed yet.
+- **Committed:** `374924c4e8` (signatures/tabs/downloads) plus a follow-up commit with the
+  `sessions` shim (native recently-closed ring), the `webNavigation` shim (page-lifecycle events),
+  and `AppExtensionDownloadSink` landing extension downloads in `Documents/Downloads` so the
+  Downloads panel lists them.
+- **Not done / handed back:** e2e of downloads from an addon that calls the API (unit-tested only);
+  Tab playback observers for exact audio state (coarse false/false today); `proxy` and `find`
+  namespaces intentionally absent (WebKit has no hooks; addons feature-detect). Nothing pushed;
+  owner pushes.
 
 Mozilla's instructions for this codebase:
 

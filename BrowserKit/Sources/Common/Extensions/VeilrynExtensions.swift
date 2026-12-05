@@ -52,12 +52,14 @@ public final class VeilrynExtensions: NSObject, WKWebExtensionControllerDelegate
 
     public let controller: WKWebExtensionController
     /// The browser window extensions see. Private tabs are never shown to extensions.
-    public weak var browser: ExtensionBrowserWindow?
+    public weak var browser: ExtensionBrowserWindow? {
+        didSet { polyfillBridge?.browser = browser }
+    }
 
     private lazy var window = WindowAdapter(owner: self)
     private var adapters: [ObjectIdentifier: TabAdapter] = [:]
     /// Bridges polyfilled `browser.downloads.*` calls to native downloads.
-    private let polyfillBridge: WebViewPolyfill
+    private let polyfillBridge: WebViewPolyfill?
     private let log = os.Logger(subsystem: "io.github.veilryn.Veilryn", category: "extensions")
 
     override private init() {
@@ -67,8 +69,10 @@ public final class VeilrynExtensions: NSObject, WKWebExtensionControllerDelegate
         let polyfills = WebViewPolyfill()
         polyfills.install(into: configuration.webViewConfiguration)
         polyfillBridge = polyfills
+        WebViewPolyfill.activeInstance = polyfills
         controller = WKWebExtensionController(configuration: configuration)
         super.init()
+        polyfills.sessionsSource = { [weak self] in self?.recentlyClosed ?? [] }
         controller.delegate = self
     }
 
@@ -92,6 +96,22 @@ public final class VeilrynExtensions: NSObject, WKWebExtensionControllerDelegate
         get { Set(UserDefaults.standard.stringArray(forKey: Self.disabledKey) ?? []) }
         set { UserDefaults.standard.set(newValue.sorted(), forKey: Self.disabledKey) }
     }
+
+    /// Recently closed tabs for the `browser.sessions` shim, most recent first, capped like Firefox's 25.
+    private(set) var recentlyClosed: [[String: Any]] {
+        get {
+            guard let data = UserDefaults.standard.data(forKey: Self.recentlyClosedKey),
+                  let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+            return list
+        }
+        set {
+            let capped = Array(newValue.prefix(25))
+            if let data = try? JSONSerialization.data(withJSONObject: capped) {
+                UserDefaults.standard.set(data, forKey: Self.recentlyClosedKey)
+            }
+        }
+    }
+    private static let recentlyClosedKey = "veilryn.extensions.recentlyClosed"
 
     /// Loads every installed extension. Called once at launch; nothing is fetched from the network.
     public func start() async {
@@ -377,6 +397,18 @@ public final class VeilrynExtensions: NSObject, WKWebExtensionControllerDelegate
     }
 
     public func didClose(_ tab: ExtensionBrowserTab) {
+        // Feed the sessions shim before the adapter goes away.
+        if let url = tab.extensionURL, url.isFileURL == false {
+            var entry: [String: Any] = [
+                "url": url.absoluteString,
+                "title": tab.extensionTitle ?? url.host ?? "",
+                "lastModified": ISO8601DateFormatter().string(from: Date()),
+            ]
+            if let host = url.host { entry["host"] = host }
+            var list = recentlyClosed
+            list.insert(entry, at: 0)
+            recentlyClosed = list
+        }
         guard let adapter = adapters.removeValue(forKey: ObjectIdentifier(tab)) else { return }
         controller.didCloseTab(adapter, windowIsClosing: false)
     }
