@@ -39,11 +39,13 @@ final class ExtensionPackageTests: XCTestCase {
     }
 
     func testUnpacksZip() throws {
-        try checkUnpacked(ExtensionPackage.unpack(Data(base64Encoded: good)!, to: folder))
+        _ = try ExtensionPackage.unpack(Data(base64Encoded: good)!, to: folder)
+        try checkUnpacked(try ExtensionPackage.adaptManifest(in: folder))
     }
 
     func testUnpacksCRX3() throws {
-        try checkUnpacked(ExtensionPackage.unpack(Data(base64Encoded: crx)!, to: folder))
+        _ = try ExtensionPackage.unpack(Data(base64Encoded: crx)!, to: folder)
+        try checkUnpacked(try ExtensionPackage.adaptManifest(in: folder))
     }
 
     func testRefusesPathOutsideFolder() {

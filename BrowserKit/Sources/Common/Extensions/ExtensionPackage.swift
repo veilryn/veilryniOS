@@ -58,15 +58,22 @@ public enum ExtensionPackage {
 
     // MARK: Unpacking
 
-    /// Unpacks `data` into `folder` (which must not exist yet) and rewrites the manifest where WebKit needs it.
-    /// Returns the parsed manifest.
+    /// Unpacks `data` into `folder` (which must not exist yet), with the manifest as packaged. Verify an
+    /// AMO signature before `adaptManifest`, which rewrites files the signature covers.
     @discardableResult
     public static func unpack(_ data: Data, to folder: URL) throws -> [String: Any] {
         guard data.count <= maxSize else { throw Failure.tooLarge }
         let zip = try zipData(from: data)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try unzip(zip, to: folder)
-        return try rewriteManifest(in: folder)
+        let manifest = try JSONSerialization.jsonObject(with: stripBOM((try? Data(contentsOf: folder.appendingPathComponent("manifest.json"))) ?? Data())) as? [String: Any]
+        return manifest ?? [:]
+    }
+
+    /// Rewrites what WebKit on iOS can't run as written. Call only after signature verification.
+    @discardableResult
+    public static func adaptManifest(in folder: URL) throws -> [String: Any] {
+        try rewriteManifest(in: folder)
     }
 
     /// The ZIP inside a package: `.crx` files have a header before it, `.xpi` and `.zip` files are ZIPs.

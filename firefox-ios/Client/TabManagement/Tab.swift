@@ -1131,6 +1131,10 @@ extension Tab: ExtensionBrowserTab {
     var extensionWebView: WKWebView? { webView }
     var extensionTitle: String? { title }
     var extensionURL: URL? { url }
+    // Audio state needs media-playback observation; coarse until then (tab-audio badges unused today).
+    var extensionIsPlayingAudio: Bool { false }
+    var extensionIsMuted: Bool { false }
+    func extensionSetMuted(_ muted: Bool) {}
     func extensionLoad(_ url: URL) { loadRequest(URLRequest(url: url)) }
     func extensionReload() { reload() }
     func extensionGoBack() { goBack() }

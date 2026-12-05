@@ -249,3 +249,66 @@ and, for each browser, whether it installs, its content script works, and its po
   [agent-browser PR](https://github.com/griffinwork40/agent-browser/pull/37),
   [Crest issue](https://github.com/crest-browser/Crest/issues/682)
 - Apple: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+
+## On-device evidence from Orion 1.5.8 (2026-12-04)
+
+Extracted Orion's data container from an unencrypted backup of an iPhone (iOS 27.2.1) in
+`~/Downloads/orion-analysis/orion-data/` (146 MB; delete after use — it contains other app data too). Two AMO-signed
+MV2 extensions were installed, and Orion's own storage around them.
+
+**What the data container shows Orion does:**
+
+- **Its own extension store format.** `Application Support/Orion/Extensions/<sha>/<unpacked addon>/`, one folder per
+  extension, with `extensions.plist` as the registry: per extension `active`, `permissions` (granted subset),
+  `enabledRulesetIds`, `store_type` (`firefox`), `store_id`, `uninstall_url`, and `preferWebKitExtensionAPI` (false
+  for both installed addons) — the flag implies Orion can serve its native API dialect or Apple's WebKit one
+  per extension. `allow_web_extensions` also exists per site in `website_settings.plist` (site-granted, like
+  Safari's per-site permission).
+- **uBlock Origin 1.76.4 runs with blocking semantics** (`webRequest`, `webRequestBlocking`, `dns`, `privacy`,
+  `unlimitedStorage`, `menus`, `publicSuffix` all requested; stored runtime state showed 10 live filter lists,
+  lz4-compiled caches and `requestStats`). uBO's own glue (`vapi-*.js`) then reveals the **dialect Orion serves:
+  extensions see `moz-extension://` origins and Firefox flavour** (uBO's detector keyed off the extension origin
+  scheme classifies Orion's host as Firefox; MV2 `browser.*` with callbacks works). Orion therefore implements
+  Firefox's MV2 surface — background *pages* (both addons use `background.page`, no service workers), `tabs.
+  executeScript`/`insertCSS`, `browser.privacy`, `contextMenus` — apparently shimmed on top of WebKit.
+- **Its own content-blocker separately from extensions.** `ContentRules/ContentRuleList-{easyList,easyPrivacy,
+  adguardBaseSpecific,userFilters}` are precompiled WKContentRuleList blobs (16–28 MB each; uBO's LZ4 caches are
+  separate). Orion thus splits "content blocker" (WebKit rule lists, its own UI) from "extensions" (their MV2
+  runtime). `DNRContentRules/` also exists for extension-supplied declarativeNetRequest rules.
+- **Chromium-style plumbing, Firefox-style API.** Extension local storage lives under
+  `Local Storage/Extensions/<id>/` as a SQLite `STORAGE(KEY, OBJECT)` table; per-extension state as
+  `Extension State/<id>.plist` (contextMenus entries etc.). Prefs: `AllowChromeWebExtensions` and
+  `AllowFirefoxWebExtensions` toggles, store installs keep AMO signature verification (`META-INF/mozilla.rsa`
+  verified against Mozilla's AMO production CA).
+- **Lesson for Veilryn:** the split matches our plan — WebKit `WKContentRuleList` cache for blocker lists, own
+  registry of unpacked extensions, per-site extension grants. Two deltas to adopt: (1) serve extensions a
+  Firefox-compatible MV2 surface (`moz-extension://`-equivalent origin + `browser.*` callback API) since the
+  biggest addons (uBO, Dark Reader) are Firefox MV2 and check their origin scheme; (2) verify AMO signatures on
+  install rather than trusting package contents. Where we deliberately differ: skip `webRequestBlocking`
+  fidelity beyond what WebKit allows, and prefer `preferWebKitExtensionAPI`-style dual support so WebKit-native
+  extensions run unmodified.
+
+## Compatibility status after the parity pass (2026-12-04)
+
+Verified in the simulator against the two oracle addons (uBlock Origin Lite 1.38 MV3 from the Chrome
+Web Store; Dark Reader 4.9.110 MV2 AMO-signed), on the `claude/ios-ad-blocking` branch:
+
+- Both install through the panel, verify (AMO chain for Dark Reader), load, persist storage
+  (uBO Lite: 19 `storage.local` keys incl. live rulesetConfig; DNR rule DBs compiled), and their
+  action popups run interactively with live badges.
+- `browser.tabs.*` breadth: the tab adapter now answers WebKit's full optional protocol — zoom,
+  mute/audio-playing, size, snapshots, duplicate, selection, reader-mode stubs, pending URL — so
+  `tabs.zoom/mute/captureVisibleTab/duplicate` namespaces light up for extensions. `Tab` conforms
+  with coarse media state until playback observers exist.
+- `browser.downloads.*`: WebKit has no implementation on iOS, so a polyfill bridge
+  (`BrowserKit/Sources/Common/Extensions/DownloadsPolyfill.swift`) is injected into the shared
+  extension web view template. It implements `download/search/pause/resume/cancel/erase` plus
+  `onCreated/onChanged/onErased` per Mozilla's schema, over an ephemeral URLSession writing through
+  the app's `ExtensionDownloadSink` (wired to the Downloads screen). Unit-tested; e2e from a
+  store addon awaits an extension that calls the API.
+
+**Deliberate differences from Orion:** no `<all_urls>` silent downloads without user gesture (privacy
+rule), no file-picker "open" (no file viewer on iOS), `pause/resume` best-effort via task suspend.
+Still missing vs Orion's matrix: `sessions` (recently-closed), `webNavigation` transition events,
+`proxy`, `find`. Next natural step: a settings-download e2e via Dark Reader's export once it exposes
+the API, then the sessions shim.

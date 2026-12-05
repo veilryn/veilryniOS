@@ -152,7 +152,7 @@ let package = Package(
             dependencies: ["Dip",
                            "SwiftyBeaver",
                            .product(name: "Sentry-Dynamic", package: "sentry-cocoa")],
-            resources: [.copy("Fonts"), .copy("BlockingResources"), .copy("CleaningResources"), .copy("ConsentResources")],
+            resources: [.copy("Fonts"), .copy("BlockingResources"), .copy("CleaningResources"), .copy("ConsentResources"), .copy("Signatures")],
             swiftSettings: [
                 .unsafeFlags(["-enable-testing"]),
             ]
@@ -160,6 +160,7 @@ let package = Package(
         .testTarget(
             name: "CommonTests",
             dependencies: ["Common"],
+            resources: [.copy("Extensions/ublock-origin.xpi")],
             swiftSettings: [
             ]),
         .target(

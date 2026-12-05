@@ -12,6 +12,10 @@ public protocol ExtensionBrowserTab: AnyObject {
     var extensionWebView: WKWebView? { get }
     var extensionTitle: String? { get }
     var extensionURL: URL? { get }
+    /// Whether the tab is playing audible media, and whether its audio is muted.
+    var extensionIsPlayingAudio: Bool { get }
+    var extensionIsMuted: Bool { get }
+    func extensionSetMuted(_ muted: Bool)
     func extensionLoad(_ url: URL)
     func extensionReload()
     func extensionGoBack()
@@ -52,10 +56,18 @@ public final class VeilrynExtensions: NSObject, WKWebExtensionControllerDelegate
 
     private lazy var window = WindowAdapter(owner: self)
     private var adapters: [ObjectIdentifier: TabAdapter] = [:]
+    /// Bridges polyfilled `browser.downloads.*` calls to native downloads.
+    private let polyfillBridge: WebViewPolyfill
     private let log = os.Logger(subsystem: "io.github.veilryn.Veilryn", category: "extensions")
 
     override private init() {
-        controller = WKWebExtensionController(configuration: .init(identifier: Self.storeID))
+        let configuration = WKWebExtensionController.Configuration(identifier: Self.storeID)
+        // APIs WebKit doesn't implement on iOS (downloads) are filled in for every extension web view,
+        // background pages included, by a script over this shared configuration template.
+        let polyfills = WebViewPolyfill()
+        polyfills.install(into: configuration.webViewConfiguration)
+        polyfillBridge = polyfills
+        controller = WKWebExtensionController(configuration: configuration)
         super.init()
         controller.delegate = self
     }
@@ -199,7 +211,10 @@ public final class VeilrynExtensions: NSObject, WKWebExtensionControllerDelegate
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("veilryn-extension-\(UUID().uuidString)", isDirectory: true)
         do {
-            let manifest = try ExtensionPackage.unpack(data, to: folder)
+            var manifest = try ExtensionPackage.unpack(data, to: folder)
+            try StoreSignatures.verify(folder: folder, storeID: sourceID)
+            // Verified as packaged; now rewrite the manifest where WebKit needs it.
+            manifest = try ExtensionPackage.adaptManifest(in: folder)
             let checked = try await WKWebExtension(resourceBaseURL: folder)
             return Pending(id: ExtensionPackage.extensionID(manifest: manifest, sourceID: sourceID),
                            name: checked.displayName ?? "Extension",
@@ -491,6 +506,81 @@ private final class TabAdapter: NSObject, WKWebExtensionTab {
     func goForward(for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
         tab?.extensionGoForward()
         completionHandler(nil)
+    }
+
+    // MARK: browser.tabs.* breadth (WebKit serves only what the adapter answers)
+
+    func size(for context: WKWebExtensionContext) -> CGSize {
+        tab?.extensionWebView?.bounds.size ?? .zero
+    }
+
+    func zoomFactor(for context: WKWebExtensionContext) -> Double {
+        Double(tab?.extensionWebView?.pageZoom ?? 1)
+    }
+
+    func setZoomFactor(_ zoomFactor: Double, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
+        tab?.extensionWebView?.pageZoom = zoomFactor
+        completionHandler(nil)
+    }
+
+    func isMuted(for context: WKWebExtensionContext) -> Bool {
+        tab?.extensionIsMuted ?? false
+    }
+
+    func setMuted(_ muted: Bool, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
+        tab?.extensionSetMuted(muted)
+        completionHandler(nil)
+    }
+
+    func isPlayingAudio(for context: WKWebExtensionContext) -> Bool {
+        tab?.extensionIsPlayingAudio ?? false
+    }
+
+    func pendingURL(for context: WKWebExtensionContext) -> URL? {
+        // No separate pending-URL state; the committed URL is the best answer.
+        tab?.extensionURL
+    }
+
+    func isPinned(for context: WKWebExtensionContext) -> Bool { false }
+
+    func setPinned(_ pinned: Bool, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
+        // Veilryn has no pinned-tab state yet; accept silently so tabs.pin/reload(discarded) behaves.
+        completionHandler(nil)
+    }
+
+    func isReaderModeActive(for context: WKWebExtensionContext) -> Bool { false }
+    func isReaderModeAvailable(for context: WKWebExtensionContext) -> Bool { false }
+
+    func setReaderModeActive(_ active: Bool, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
+        completionHandler(nil)
+    }
+
+    func setSelected(_ selected: Bool, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
+        guard selected, let tab else { return completionHandler(nil) }
+        owner.browser?.extensionSelect(tab)
+        completionHandler(nil)
+    }
+
+    func duplicate(using configuration: WKWebExtension.TabConfiguration, for context: WKWebExtensionContext, completionHandler: @escaping ((any WKWebExtensionTab)?, (any Error)?) -> Void) {
+        guard let url = tab?.extensionURL, let newTab = owner.browser?.extensionOpenTab(url: url, active: configuration.shouldBeActive) else {
+            return completionHandler(nil, nil)
+        }
+        completionHandler(owner.adapter(for: newTab), nil)
+    }
+
+    func takeSnapshot(using configuration: WKSnapshotConfiguration?, for context: WKWebExtensionContext, completionHandler: @escaping (UIImage?, (any Error)?) -> Void) {
+        guard let webView = tab?.extensionWebView else {
+            return completionHandler(nil, nil)
+        }
+        webView.takeSnapshot(with: configuration) { image, error in
+            completionHandler(image, error)
+        }
+    }
+
+    func detectWebpageLocale(for context: WKWebExtensionContext, completionHandler: @escaping (String?, (any Error)?) -> Void) {
+        tab?.extensionWebView?.evaluateJavaScript("navigator.language") { result, _ in
+            completionHandler(result as? String, nil)
+        }
     }
 }
 
